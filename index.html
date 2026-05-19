@@ -1,0 +1,4797 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Физика 8 класс — интерактивный задачник</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
+      --accent:#111827; --accent2:#2563eb; --good:#16a34a; --warn:#d97706;
+      --soft:#f1f5f9; --shadow:0 18px 45px rgba(15,23,42,.08);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+    button,input,select,textarea{font:inherit}
+    .app{min-height:100vh}
+    .wrap{max-width:1440px;margin:0 auto;padding:24px}
+    .hero{border-radius:32px;background:linear-gradient(135deg,#111827,#1e3a8a 55%,#0f766e);color:white;padding:32px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+    .hero:after{content:"";position:absolute;width:360px;height:360px;border-radius:999px;background:rgba(255,255,255,.12);right:-90px;top:-140px}
+    .heroGrid{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:end;position:relative;z-index:1}
+    h1{font-size:clamp(32px,5vw,58px);line-height:1;margin:0 0 16px;font-weight:850;letter-spacing:-.04em}
+    .lead{color:#dbeafe;max-width:760px;line-height:1.7;margin:0;font-size:18px}
+    .heroCard{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:22px;backdrop-filter:blur(10px)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+    .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px}
+    .stat b{display:block;font-size:24px}
+    .stat span{display:block;color:#cbd5e1;font-size:12px;margin-top:4px}
+    .toolbar{display:grid;grid-template-columns:1fr 220px 220px 160px 160px;gap:12px;margin:22px 0}
+    .control{height:48px;border:1px solid var(--line);border-radius:18px;background:white;padding:0 14px;outline:none;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+    .control:focus{border-color:#111827;box-shadow:0 0 0 3px rgba(17,24,39,.12)}
+    .btn{height:48px;border:0;border-radius:18px;background:var(--accent);color:white;padding:0 16px;cursor:pointer;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none}
+    .btn.secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+    .btn.soft{background:var(--soft);color:var(--ink)}
+    .btn.good{background:var(--good)}
+    .btn:hover{transform:translateY(-1px)}
+    .modules{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:22px}
+    .module{border:1px solid var(--line);background:white;border-radius:22px;padding:16px;text-align:left;cursor:pointer;min-height:120px;box-shadow:0 8px 22px rgba(15,23,42,.04)}
+    .module.active{border-color:#111827;box-shadow:0 0 0 3px rgba(17,24,39,.08)}
+    .module .range{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .module h3{font-size:15px;line-height:1.2;margin:0}
+    .module .miniProgress{font-size:12px;color:var(--muted);margin-top:12px}
+    .layout{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+    .panel{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 30px rgba(15,23,42,.05)}
+    .panelHead{padding:18px 18px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .panelHead h2{font-size:18px;margin:0}
+    .lessonList{max-height:calc(100vh - 280px);overflow:auto;padding:14px}
+    .lessonItem{width:100%;border:0;border-radius:18px;padding:14px;text-align:left;margin-bottom:8px;background:#f8fafc;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+    .lessonItem:hover{background:#eef2ff}
+    .lessonItem.active{background:#111827;color:white}
+    .check{width:22px;height:22px;min-width:22px;border-radius:999px;border:2px solid currentColor;display:grid;place-items:center;font-size:12px;margin-top:1px}
+    .lessonItem.done .check{background:#16a34a;border-color:#16a34a;color:white}
+    .lessonNum{font-size:12px;opacity:.7}
+    .lessonTitle{font-weight:750;line-height:1.25;margin-top:2px}
+    .lessonMeta{font-size:12px;opacity:.7;margin-top:8px}
+    .content{display:flex;flex-direction:column;gap:16px}
+    .lessonHeader{padding:24px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .chip{border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0;padding:7px 10px;font-size:12px;color:#334155;font-weight:700}
+    .lessonHeader h2{font-size:30px;line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+    .lessonActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .task{padding:22px;margin-bottom:14px}
+    .taskTop{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:12px}
+    .taskText{font-size:18px;line-height:1.65;margin:12px 0 0}
+    .taskTools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .hiddenBox{display:none;margin-top:14px;border-radius:18px;padding:14px;line-height:1.6}
+    .hiddenBox.show{display:block}
+    .hint{background:#fffbeb;color:#78350f;border:1px solid #fde68a}
+    .answer{background:#ecfdf5;color:#064e3b;border:1px solid #bbf7d0}
+    .noteBox{margin-top:14px}
+    textarea{width:100%;min-height:86px;resize:vertical;border:1px solid var(--line);border-radius:18px;padding:12px;outline:none;background:#fcfcfd}
+    textarea:focus{border-color:#111827;box-shadow:0 0 0 3px rgba(17,24,39,.08)}
+    .empty{padding:40px;text-align:center;color:var(--muted)}
+    .progressLine{height:12px;border-radius:999px;background:#e5e7eb;overflow:hidden;margin-top:10px}
+    .progressFill{height:100%;background:#22c55e;width:0;transition:.25s}
+    .toast{position:fixed;right:22px;bottom:22px;background:#111827;color:white;padding:14px 16px;border-radius:16px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s;z-index:20}
+    .toast.show{opacity:1;transform:translateY(0)}
+    @media (max-width:1200px){.modules{grid-template-columns:repeat(3,1fr)}.toolbar{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.lessonList{max-height:420px}.heroGrid{grid-template-columns:1fr}}
+    @media (max-width:720px){.wrap{padding:12px}.hero{padding:22px}.modules{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.taskTop{flex-direction:column}.lessonHeader h2{font-size:24px}}
+    @media print{
+      body{background:white}.hero,.toolbar,.modules,.panelHead,.lessonList,.lessonActions,.taskTools,.noteBox,.toast{display:none!important}
+      .wrap{padding:0}.layout{display:block}.panel{box-shadow:none;border:0}.task{break-inside:avoid;border:1px solid #ddd}
+      .content{display:block}.lessonHeader{padding:0 0 12px}.task{padding:14px;margin:0 0 10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="wrap">
+      <section class="hero">
+        <div class="heroGrid">
+          <div>
+            <div style="font-weight:800;color:#bfdbfe;margin-bottom:12px">⚡ Интерактивный задачник</div>
+            <h1>Физика 8 класс</h1>
+            <p class="lead">Интерактивный тренажёр по физике 8 класса: уроки Павла Виктора, задания из сборника Перышкина, личный прогресс и удобная подготовка к контрольным.</p>
+          </div>
+          <div class="heroCard">
+            <b style="font-size:18px">Прогресс курса</b>
+            <div class="progressLine"><div class="progressFill" id="heroProgress"></div></div>
+            <div class="stats">
+              <div class="stat"><b id="statLessons">0</b><span>уроков</span></div>
+              <div class="stat"><b id="statTasks">0</b><span>задач</span></div>
+              <div class="stat"><b id="statDone">0</b><span>решено</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <input id="search" class="control" placeholder="Поиск по уроку, задаче, номеру или странице…" />
+        <select id="moduleFilter" class="control"></select>
+        <select id="statusFilter" class="control">
+          <option value="all">Все задания</option>
+          <option value="todo">Только нерешённые</option>
+          <option value="done">Только решённые</option>
+        </select>
+        <button class="btn secondary" id="printBtn">🖨️ Печать</button>
+        <button class="btn secondary" id="exportBtn">⬇️ Экспорт</button>
+      </section>
+
+      <section class="modules" id="moduleCards"></section>
+
+      <main class="layout">
+        <aside class="panel">
+          <div class="panelHead">
+            <h2>Уроки</h2>
+            <button class="btn soft" id="resetBtn" style="height:38px">Сброс</button>
+          </div>
+          <div class="lessonList" id="lessonList"></div>
+        </aside>
+
+        <section class="content">
+          <div class="panel lessonHeader" id="lessonHeader"></div>
+          <div id="tasks"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Готово</div>
+
+<script id="course-data" type="application/json">{
+  "courseTitle": "Физика 8 класс — интерактивный задачник",
+  "source": "final.docx: уроки Павла Виктора + задачи из сборника А. В. Перышкина",
+  "modules": [
+    {
+      "id": "rotation_waves",
+      "title": "Вращение, колебания, волны и звук",
+      "range": "Уроки 87–97",
+      "short": "Колебания и волны"
+    },
+    {
+      "id": "heat",
+      "title": "Тепловые явления",
+      "range": "Уроки 98–134",
+      "short": "Тепло"
+    },
+    {
+      "id": "electricity",
+      "title": "Электрические явления и ток",
+      "range": "Уроки 135–169",
+      "short": "Электричество"
+    },
+    {
+      "id": "magnetism",
+      "title": "Магнитные явления и электромагнетизм",
+      "range": "Уроки 170–194",
+      "short": "Магнетизм"
+    },
+    {
+      "id": "optics",
+      "title": "Световые явления и линзы",
+      "range": "Уроки 195–219",
+      "short": "Оптика"
+    },
+    {
+      "id": "nuclear",
+      "title": "Атомная и ядерная физика",
+      "range": "Уроки 220–228",
+      "short": "Ядерная физика"
+    }
+  ],
+  "lessons": [
+    {
+      "id": 87,
+      "title": "Вращательное движение. Период и частота вращения",
+      "video": "https://rutube.ru/video/355b5c8d2b5e44675c5095a5f33e49d9/?playlist=434141",
+      "tasks": [
+        {
+          "id": "87-1",
+          "number": "1643",
+          "page": 190,
+          "text": "Коленчатый вал двигателя делает 3600 об/мин. Найдите угловую скорость и период вращения коленчатого вала.",
+          "source": "Перышкин, №1643, с. 190",
+          "answer": "В 13,7 раза."
+        },
+        {
+          "id": "87-2",
+          "number": "1645",
+          "page": 190,
+          "text": "Винт вертолета вращается с частотой 1500 об/мин. Скорость полета вертолета 72 км/ч. Сколько оборотов сделает винт на пути 120 км?",
+          "source": "Перышкин, №1645, с. 190",
+          "answer": "150 000 оборотов."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 88,
+      "title": "Линейная скорость точки на вращающемся теле",
+      "video": "https://rutube.ru/video/589575c21713c469b3f35624c531f194/?playlist=434141",
+      "tasks": [
+        {
+          "id": "88-1",
+          "number": "1647",
+          "page": 191,
+          "text": "Коленчатый вал радиусом 2 см делает два оборота за 0,1 с. Какова частота вращения вала? Найдите угловую и линейную скорости точек поверхности вала.",
+          "source": "Перышкин, №1647, с. 191",
+          "answer": "125,6 рад/с; 2,5 м/с; 20 об/с."
+        },
+        {
+          "id": "88-2",
+          "number": "1649",
+          "page": 191,
+          "text": "Вал радиусом 10 см с прикрепленной к нему нитью начал равномерно вращаться. Через 5 с на него намоталось 15 м нити. Найдите период, частоту и угловую скорость вращения вала.",
+          "source": "Перышкин, №1649, с. 191",
+          "answer": "0,21 с; 4,8 с⁻¹; 30 рад/с."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 89,
+      "title": "Задачи на вращательное движение - 1",
+      "video": "https://rutube.ru/video/f352e39339d0d9e63aca31cafc474ae7/?playlist=434141",
+      "tasks": [
+        {
+          "id": "89-1",
+          "number": "1651",
+          "page": 191,
+          "text": "Шкив радиусом 50 см делает 110 об/мин. Определите период вращения и линейную скорость точек, лежащих на окружности шкива. Какой путь пройдет одна из этих точек за 2 мин?",
+          "source": "Перышкин, №1651, с. 191",
+          "answer": "0,55 с; 5,8 м/с; 690,8 м."
+        },
+        {
+          "id": "89-2",
+          "number": "1652",
+          "page": 191,
+          "text": "Капля краски на ободе колеса диаметром 20 см движется с линейной скоростью 628 см/с. Сколько оборотов колесо делает за минуту?",
+          "source": "Перышкин, №1652, с. 191",
+          "answer": "Ответ пока не добавлен. Его можно внести вручную после сверки с разделом «Ответы» в задачнике."
+        },
+        {
+          "id": "89-3",
+          "number": "1643",
+          "page": 190,
+          "text": "Коленчатый вал двигателя делает 3600 об/мин. Найдите угловую скорость и период вращения коленчатого вала.",
+          "source": "Перышкин, №1643, с. 190",
+          "answer": "В 13,7 раза."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 90,
+      "title": "Задачи на вращательное движение - 2",
+      "video": "https://rutube.ru/video/e09f569331d602ad24ca370095e94f5e/?playlist=434141",
+      "tasks": [
+        {
+          "id": "90-1",
+          "number": "1645",
+          "page": 190,
+          "text": "Винт вертолета вращается с частотой 1500 об/мин. Скорость полета вертолета 72 км/ч. Сколько оборотов сделает винт на пути 120 км?",
+          "source": "Перышкин, №1645, с. 190",
+          "answer": "150 000 оборотов."
+        },
+        {
+          "id": "90-2",
+          "number": "1647",
+          "page": 191,
+          "text": "Коленчатый вал радиусом 2 см делает два оборота за 0,1 с. Какова частота вращения вала? Найдите угловую и линейную скорости точек поверхности вала.",
+          "source": "Перышкин, №1647, с. 191",
+          "answer": "125,6 рад/с; 2,5 м/с; 20 об/с."
+        },
+        {
+          "id": "90-3",
+          "number": "1649",
+          "page": 191,
+          "text": "Вал радиусом 10 см с прикрепленной к нему нитью начал равномерно вращаться. Через 5 с на него намоталось 15 м нити. Найдите период, частоту и угловую скорость вращения вала.",
+          "source": "Перышкин, №1649, с. 191",
+          "answer": "0,21 с; 4,8 с⁻¹; 30 рад/с."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 91,
+      "title": "Задачи на вращательное движение - 3",
+      "video": "https://rutube.ru/video/1e5ab56659631b0a69693aeceeda68b1/?playlist=434141",
+      "tasks": [
+        {
+          "id": "91-1",
+          "number": "1651",
+          "page": 191,
+          "text": "Шкив радиусом 50 см делает 110 об/мин. Определите период вращения и линейную скорость точек, лежащих на окружности шкива. Какой путь пройдет одна из этих точек за 2 мин?",
+          "source": "Перышкин, №1651, с. 191",
+          "answer": "0,55 с; 5,8 м/с; 690,8 м."
+        },
+        {
+          "id": "91-2",
+          "number": "1652",
+          "page": 191,
+          "text": "Капля краски на ободе колеса диаметром 20 см движется с линейной скоростью 628 см/с. Сколько оборотов колесо делает за минуту?",
+          "source": "Перышкин, №1652, с. 191",
+          "answer": "Ответ пока не добавлен. Его можно внести вручную после сверки с разделом «Ответы» в задачнике."
+        },
+        {
+          "id": "91-3",
+          "number": "1643",
+          "page": 190,
+          "text": "Коленчатый вал двигателя делает 3600 об/мин. Найдите угловую скорость и период вращения коленчатого вала.",
+          "source": "Перышкин, №1643, с. 190",
+          "answer": "В 13,7 раза."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 92,
+      "title": "Колебательное движение. Маятники",
+      "video": "https://rutube.ru/video/99e62b79e44037bca2f80bafe805e1c6/?playlist=434141",
+      "tasks": [
+        {
+          "id": "92-1",
+          "number": "1742",
+          "page": 204,
+          "text": "Определите длину маятника с периодом колебаний 1 с, если он находится на Луне и на Марсе.",
+          "source": "Перышкин, №1742, с. 204",
+          "answer": "2) =4см, б)=9см."
+        },
+        {
+          "id": "92-2",
+          "number": "1743",
+          "page": 204,
+          "text": "Сколько раз за период колебания маятника потенциальная энергия переходит в кинетическую и наоборот?",
+          "source": "Перышкин, №1743, с. 204",
+          "answer": "Четыре раза за период: два раза потенциальная энергия переходит в кинетическую и два раза обратно."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 93,
+      "title": "Исследование пружинного маятника",
+      "video": "https://rutube.ru/video/59ca52abe70fb509ef128e88a0837bdf/?playlist=434141",
+      "tasks": [
+        {
+          "id": "93-1",
+          "number": "1745",
+          "page": 205,
+          "text": "Определите высоту подъема металлического шара, подвешенного на нити, если скорость его движения через положение равновесия равна 140 см/с.",
+          "source": "Перышкин, №1745, с. 205",
+          "answer": "10см. —"
+        },
+        {
+          "id": "93-2",
+          "number": "1761",
+          "page": 206,
+          "text": "Для контроля качества алюминиевых отливок применяется генератор ультразвука. Какова длина волны, возбуждаемой им в отливке при частоте 10 МГц, если скорость звука в алюминии 5100 м/с?",
+          "source": "Перышкин, №1761, с. 206",
+          "answer": "0,51 мм."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 94,
+      "title": "Задачи на колебательное движение",
+      "video": "https://rutube.ru/video/79b141d241d9f6bd40bab2e9866f52f2/?playlist=434141",
+      "tasks": [
+        {
+          "id": "94-1",
+          "number": "1762",
+          "page": 206,
+          "text": "Волна распространяется со скоростью 300 м/с, частота колебаний 260 Гц. Определите расстояние между соседними точками, находящимися в одинаковых фазах.",
+          "source": "Перышкин, №1762, с. 206",
+          "answer": "1,15 м."
+        },
+        {
+          "id": "94-2",
+          "number": "1763",
+          "page": 206,
+          "text": "Какова частота ударов морских волн о корпус лодки, если скорость распространения волн 3 м/с, а расстояние между ближайшими гребнями волн 5 м?",
+          "source": "Перышкин, №1763, с. 206",
+          "answer": "0,6 с\"."
+        },
+        {
+          "id": "94-3",
+          "number": "1765",
+          "page": 206,
+          "text": "За время наблюдения 15 с прошло шесть гребней волн. Каков период колебаний частиц воды?",
+          "source": "Перышкин, №1765, с. 206",
+          "answer": "2,5 с."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 95,
+      "title": "Механические волны. Звук",
+      "video": "https://rutube.ru/video/29e452917b2f7b56ea11e78c9cd63a3f/?playlist=434141",
+      "tasks": [
+        {
+          "id": "95-1",
+          "number": "1766",
+          "page": 206,
+          "text": "За 10 с буй совершил на волнах 20 колебаний, расстояние между соседними гребнями волн 1,2 м. Найдите скорость распространения волн.",
+          "source": "Перышкин, №1766, с. 206",
+          "answer": "2,4 м/с."
+        },
+        {
+          "id": "95-2",
+          "number": "1769",
+          "page": 206,
+          "text": "Человек, находящийся на расстоянии 3300 м от пушки, услышал звук выстрела через 10 с после вспышки. Какова скорость звука в воздухе?",
+          "source": "Перышкин, №1769, с. 206",
+          "answer": "330 м/с."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 96,
+      "title": "Характеристики звука_ высота, громкость, тембр",
+      "video": "https://rutube.ru/video/4761f13ea10ab76344130b0eeaed6fd2/?playlist=434141",
+      "tasks": [
+        {
+          "id": "96-1",
+          "number": "1771",
+          "page": 207,
+          "text": "Наблюдатель, стоя на расстоянии 200 м от отвесной скалы, хлопнул в ладоши. Через сколько времени он услышит эхо? Скорость распространения звука принять равной 340 м/с.",
+          "source": "Перышкин, №1771, с. 207",
+          "answer": "=1,2е."
+        },
+        {
+          "id": "96-2",
+          "number": "1778",
+          "page": 207,
+          "text": "Скорость распространения ультразвука приблизительно 1500 м/с. Какова измеряемая глубина моря, если сигнал эхолота возвратился через 0,5 с после выхода?",
+          "source": "Перышкин, №1778, с. 207",
+          "answer": "375 м."
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 97,
+      "title": "Задачи на волновое движение",
+      "video": "https://rutube.ru/video/60f8dbc042941e6bf9f64222144b2419/?playlist=434141",
+      "tasks": [
+        {
+          "id": "97-1",
+          "number": "1742",
+          "page": 204,
+          "text": "Определите длину маятника с периодом колебаний 1 с, если он находится на Луне и на Марсе.",
+          "source": "Перышкин, №1742, с. 204",
+          "answer": "2) =4см, б)=9см."
+        },
+        {
+          "id": "97-2",
+          "number": "1743",
+          "page": 204,
+          "text": "Сколько раз за период колебания маятника потенциальная энергия переходит в кинетическую и наоборот?",
+          "source": "Перышкин, №1743, с. 204",
+          "answer": "Четыре раза за период: два раза потенциальная энергия переходит в кинетическую и два раза обратно."
+        },
+        {
+          "id": "97-3",
+          "number": "1745",
+          "page": 205,
+          "text": "Определите высоту подъема металлического шара, подвешенного на нити, если скорость его движения через положение равновесия равна 140 см/с.",
+          "source": "Перышкин, №1745, с. 205",
+          "answer": "10см. —"
+        }
+      ],
+      "module": {
+        "id": "rotation_waves",
+        "title": "Вращение, колебания, волны и звук",
+        "short": "Колебания и волны"
+      }
+    },
+    {
+      "id": 98,
+      "title": "Тепловое равновесие. Температура",
+      "video": "https://rutube.ru/video/a7bfd9b5d0c1b7f56c63816373e8c803/?playlist=434141",
+      "tasks": [
+        {
+          "id": "98-1",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "98-2",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 99,
+      "title": "Тепловое расширение твердых тел, жидкостей и газов",
+      "video": "https://rutube.ru/video/b6fd4d0b44f3e7d100b3e38dbabf29ee/?playlist=434141",
+      "tasks": [
+        {
+          "id": "99-1",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        },
+        {
+          "id": "99-2",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 100,
+      "title": "Коэффициенты линейного и объемного расширения тел",
+      "video": "https://rutube.ru/video/8e4374d0832a23fb5c7ba5ee7b18fe89/?playlist=434141",
+      "tasks": [
+        {
+          "id": "100-1",
+          "number": "74",
+          "page": 83,
+          "text": "В каком случае нужно затратить больше энергии: для нагревания на 1 °C одного литра воды или для нагревания на 1 °C ста граммов воды?",
+          "source": "Перышкин, №74, с. 83",
+          "answer": "Больше энергии нужно для нагревания 1 л воды, так как масса воды больше."
+        },
+        {
+          "id": "100-2",
+          "number": "77",
+          "page": 81,
+          "text": "В воду при комнатной температуре поместили сверху металлический сосуд со льдом. Будет ли охлаждаться вода?",
+          "source": "Перышкин, №77, с. 81",
+          "answer": "Да, вода будет охлаждаться: тепло будет переходить от воды к сосуду со льдом."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 101,
+      "title": "Связь коэффициентов линейного и объемного расширения",
+      "video": "https://rutube.ru/video/e601a1bd3f6bd82f40665d3ebf4cd892/?playlist=434141",
+      "tasks": [
+        {
+          "id": "101-1",
+          "number": "19",
+          "page": 99,
+          "text": "Какая работа совершена внешними силами при обработке железной заготовки массой 300 г, если она нагрелась на 200 °C?",
+          "source": "Перышкин, №19, с. 99",
+          "answer": "≈ 2,8·10^4 Дж."
+        },
+        {
+          "id": "101-2",
+          "number": "18",
+          "page": 99,
+          "text": "Какое количество теплоты выделилось при торможении до полной остановки грузовика массой 6,27 т, вначале ехавшего со скоростью 57,6 км/ч?",
+          "source": "Перышкин, №18, с. 99",
+          "answer": "≈ 8,0·10^5 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 102,
+      "title": "Задачи на тепловое расширение - 1",
+      "video": "https://rutube.ru/video/a501718efcaa7299f20ad1e022221ef3/?playlist=434141",
+      "tasks": [
+        {
+          "id": "102-1",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "102-2",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        },
+        {
+          "id": "102-3",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 103,
+      "title": "Задачи на тепловое расширение - 2",
+      "video": "https://rutube.ru/video/916c649cd9e391243583734cc56dd422/?playlist=434141",
+      "tasks": [
+        {
+          "id": "103-1",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        },
+        {
+          "id": "103-2",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "103-3",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 104,
+      "title": "Экспериментальное определение коэффициента объемного расширения жидкости",
+      "video": "https://rutube.ru/video/50490132f8c3920ff26029eeb83bc1e0/?playlist=434141",
+      "tasks": [
+        {
+          "id": "104-1",
+          "number": "19",
+          "page": 99,
+          "text": "Какая работа совершена внешними силами при обработке железной заготовки массой 300 г, если она нагрелась на 200 °C?",
+          "source": "Перышкин, №19, с. 99",
+          "answer": "≈ 2,8·10^4 Дж."
+        },
+        {
+          "id": "104-2",
+          "number": "18",
+          "page": 99,
+          "text": "Какое количество теплоты выделилось при торможении до полной остановки грузовика массой 6,27 т, вначале ехавшего со скоростью 57,6 км/ч?",
+          "source": "Перышкин, №18, с. 99",
+          "answer": "≈ 8,0·10^5 Дж."
+        },
+        {
+          "id": "104-3",
+          "number": "74",
+          "page": 83,
+          "text": "В каком случае нужно затратить больше энергии: для нагревания на 1 °C одного литра воды или для нагревания на 1 °C ста граммов воды?",
+          "source": "Перышкин, №74, с. 83",
+          "answer": "Больше энергии нужно для нагревания 1 л воды, так как масса воды больше."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 105,
+      "title": "Внутренняя энергия тела и способы ее изменения. Количество теплоты",
+      "video": "https://rutube.ru/video/4a1582ae92c5b334eeb13e400743e1a0/?playlist=434141",
+      "tasks": [
+        {
+          "id": "105-1",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        },
+        {
+          "id": "105-2",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 106,
+      "title": "Виды теплопередачи (часть 1)",
+      "video": "https://rutube.ru/video/d2b5d60b7b830624639818059e7fe42b/?playlist=434141",
+      "tasks": [
+        {
+          "id": "106-1",
+          "number": "77",
+          "page": 81,
+          "text": "В воду при комнатной температуре поместили сверху металлический сосуд со льдом. Будет ли охлаждаться вода?",
+          "source": "Перышкин, №77, с. 81",
+          "answer": "Да, вода будет охлаждаться: тепло будет переходить от воды к сосуду со льдом."
+        },
+        {
+          "id": "106-2",
+          "number": "19",
+          "page": 99,
+          "text": "Какая работа совершена внешними силами при обработке железной заготовки массой 300 г, если она нагрелась на 200 °C?",
+          "source": "Перышкин, №19, с. 99",
+          "answer": "≈ 2,8·10^4 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 107,
+      "title": "Виды теплопередачи (часть 2)",
+      "video": "https://rutube.ru/video/1933eba3b64d77957dc2d76cc4d308e5/?playlist=434141",
+      "tasks": [
+        {
+          "id": "107-1",
+          "number": "18",
+          "page": 99,
+          "text": "Какое количество теплоты выделилось при торможении до полной остановки грузовика массой 6,27 т, вначале ехавшего со скоростью 57,6 км/ч?",
+          "source": "Перышкин, №18, с. 99",
+          "answer": "≈ 8,0·10^5 Дж."
+        },
+        {
+          "id": "107-2",
+          "number": "74",
+          "page": 83,
+          "text": "В каком случае нужно затратить больше энергии: для нагревания на 1 °C одного литра воды или для нагревания на 1 °C ста граммов воды?",
+          "source": "Перышкин, №74, с. 83",
+          "answer": "Больше энергии нужно для нагревания 1 л воды, так как масса воды больше."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 108,
+      "title": "Теплоемкость тела. Удельная теплоемкость вещества",
+      "video": "https://rutube.ru/video/8468f533bb3d84db0511bc33fc2659fe/?playlist=434141",
+      "tasks": [
+        {
+          "id": "108-1",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        },
+        {
+          "id": "108-2",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 109,
+      "title": "Задачи на вычисление количества теплоты",
+      "video": "https://rutube.ru/video/8c204f96fdb6552a36cf82a574ffa825/?playlist=434141",
+      "tasks": [
+        {
+          "id": "109-1",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "109-2",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        },
+        {
+          "id": "109-3",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 110,
+      "title": "Задачи на график нагревания",
+      "video": "https://rutube.ru/video/804fbb77eec3e281997812e8f173a6fe/?playlist=434141",
+      "tasks": [
+        {
+          "id": "110-1",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "110-2",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        },
+        {
+          "id": "110-3",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 111,
+      "title": "Задачи на изменение внутренней энергии",
+      "video": "https://rutube.ru/video/cc8ee2c11ff2191a7b6164134d06d8d2/?playlist=434141",
+      "tasks": [
+        {
+          "id": "111-1",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        },
+        {
+          "id": "111-2",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "111-3",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 112,
+      "title": "Уравнение теплового баланса",
+      "video": "https://rutube.ru/video/869a0bc0213743af5d6a05b479b77881/?playlist=434141",
+      "tasks": [
+        {
+          "id": "112-1",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        },
+        {
+          "id": "112-2",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 113,
+      "title": "Задачи на уравнение теплового баланса",
+      "video": "https://rutube.ru/video/bc1b5d7d57cc7c869c182ea483add0b6/?playlist=434141",
+      "tasks": [
+        {
+          "id": "113-1",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        },
+        {
+          "id": "113-2",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        },
+        {
+          "id": "113-3",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 114,
+      "title": "Удельная теплота сгорания топлива. КПД нагревателя",
+      "video": "https://rutube.ru/video/c9df9fddc87d7d3ce956ec38edb4a957/?playlist=434141",
+      "tasks": [
+        {
+          "id": "114-1",
+          "number": "792",
+          "page": 87,
+          "text": "При полном сгорании нефти выделилось 132 кДж теплоты. Какая масса нефти сгорела?",
+          "source": "Перышкин, №792, с. 87",
+          "answer": "3г."
+        },
+        {
+          "id": "114-2",
+          "number": "793",
+          "page": 87,
+          "text": "Какая масса древесного угля может заменить 60 т нефти?",
+          "source": "Перышкин, №793, с. 87",
+          "answer": "16,74 т."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 115,
+      "title": "Задачи на удельную теплоту сгорания и КПД нагревателя",
+      "video": "https://rutube.ru/video/1a986614284ccafb86ea8e680ec0c7df/?playlist=434141",
+      "tasks": [
+        {
+          "id": "115-1",
+          "number": "41",
+          "page": 101,
+          "text": "Тепловой двигатель мощностью 1500 кВт имеет КПД 30 %. Определите количество теплоты, получаемое двигателем в течение часа.",
+          "source": "Перышкин, №41, с. 101",
+          "answer": "≈ 1,8·10^10 Дж."
+        },
+        {
+          "id": "115-2",
+          "number": "792",
+          "page": 87,
+          "text": "При полном сгорании нефти выделилось 132 кДж теплоты. Какая масса нефти сгорела?",
+          "source": "Перышкин, №792, с. 87",
+          "answer": "3г."
+        },
+        {
+          "id": "115-3",
+          "number": "793",
+          "page": 87,
+          "text": "Какая масса древесного угля может заменить 60 т нефти?",
+          "source": "Перышкин, №793, с. 87",
+          "answer": "16,74 т."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 116,
+      "title": "Экспериментальное определение КПД нагревателя",
+      "video": "https://rutube.ru/video/fe5ead06e298282a0ecae4947bde0764/?playlist=434141",
+      "tasks": [
+        {
+          "id": "116-1",
+          "number": "41",
+          "page": 101,
+          "text": "Тепловой двигатель мощностью 1500 кВт имеет КПД 30 %. Определите количество теплоты, получаемое двигателем в течение часа.",
+          "source": "Перышкин, №41, с. 101",
+          "answer": "≈ 1,8·10^10 Дж."
+        },
+        {
+          "id": "116-2",
+          "number": "792",
+          "page": 87,
+          "text": "При полном сгорании нефти выделилось 132 кДж теплоты. Какая масса нефти сгорела?",
+          "source": "Перышкин, №792, с. 87",
+          "answer": "3г."
+        },
+        {
+          "id": "116-3",
+          "number": "793",
+          "page": 87,
+          "text": "Какая масса древесного угля может заменить 60 т нефти?",
+          "source": "Перышкин, №793, с. 87",
+          "answer": "16,74 т."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 117,
+      "title": "Задачи по теме Количество теплоты - 1",
+      "video": "https://rutube.ru/video/97f7ec6a0eda1f27816a4a27cea8bfa3/?playlist=434141",
+      "tasks": [
+        {
+          "id": "117-1",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "117-2",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        },
+        {
+          "id": "117-3",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 118,
+      "title": "Задачи по теме Количество теплоты - 2",
+      "video": "https://rutube.ru/video/8ed0e6a701fdfd20648a7831e398d471/?playlist=434141",
+      "tasks": [
+        {
+          "id": "118-1",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        },
+        {
+          "id": "118-2",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "118-3",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 119,
+      "title": "Плавление и кристаллизация. Удельная теплота плавления",
+      "video": "https://rutube.ru/video/9e0413985462c252e80b7a54aea17c43/?playlist=434141",
+      "tasks": [
+        {
+          "id": "119-1",
+          "number": "823",
+          "page": 90,
+          "text": "В сосуде с водой при 0 °C плавают куски льда. Что будет происходить: лед будет таять или вода будет замерзать? От чего это зависит?",
+          "source": "Перышкин, №823, с. 90",
+          "answer": "Зависит от теплового обмена с окружающей средой: при поступлении тепла лёд тает, при отводе тепла вода замерзает."
+        },
+        {
+          "id": "119-2",
+          "number": "824",
+          "page": 90,
+          "text": "Почему при плавлении или отвердевании температура тел не меняется?",
+          "source": "Перышкин, №824, с. 90",
+          "answer": "Потому что энергия при плавлении или отвердевании идёт на изменение агрегатного состояния, а не на изменение температуры."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 120,
+      "title": "Задачи на теплоту плавления",
+      "video": "https://rutube.ru/video/802da18215f8961987cc1835ef9e7376/?playlist=434141",
+      "tasks": [
+        {
+          "id": "120-1",
+          "number": "828",
+          "page": 90,
+          "text": "В помещение, температура в котором 0 °C, внесли тающий лед. Будет ли он в этом помещении таять?",
+          "source": "Перышкин, №828, с. 90",
+          "answer": "Нет."
+        },
+        {
+          "id": "120-2",
+          "number": "831",
+          "page": 90,
+          "text": "Вода массой 125 кг при 0 °C превратилась в лед. Какое количество теплоты при этом выделилось?",
+          "source": "Перышкин, №831, с. 90",
+          "answer": "41,2 МДж."
+        },
+        {
+          "id": "120-3",
+          "number": "837",
+          "page": 91,
+          "text": "Лед массой 3 кг при температуре 0 °C растаял. Сколько энергии при этом было затрачено?",
+          "source": "Перышкин, №837, с. 91",
+          "answer": "990 кДж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 121,
+      "title": "Испарение и конденсация",
+      "video": "https://rutube.ru/video/1e89b92f943decfa4248d0ac4a0ff6e5/?playlist=434141",
+      "tasks": [
+        {
+          "id": "121-1",
+          "number": "869",
+          "page": 95,
+          "text": "Выполняется ли закон сохранения энергии при испарении? При кипении?",
+          "source": "Перышкин, №869, с. 95",
+          "answer": "Да, закон сохранения энергии выполняется и при испарении, и при кипении."
+        },
+        {
+          "id": "121-2",
+          "number": "870",
+          "page": 95,
+          "text": "Если смочить руку эфиром, вы ощутите холод. Почему?",
+          "source": "Перышкин, №870, с. 95",
+          "answer": "Эфир быстро испаряется и забирает тепло от руки, поэтому ощущается холод."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 122,
+      "title": "Сколько молекул воды ежесекундно испаряется с 1 кв.см ее поверхности_",
+      "video": "https://rutube.ru/video/42e00dabc3b0263408eba466c2b54d03/?playlist=434141",
+      "tasks": [
+        {
+          "id": "122-1",
+          "number": "871",
+          "page": 95,
+          "text": "Почему суп скорее остынет, если на него дуть?",
+          "source": "Перышкин, №871, с. 95",
+          "answer": "При обдувании быстрее удаляется тёплый пар над поверхностью супа, испарение усиливается, суп остывает быстрее."
+        },
+        {
+          "id": "122-2",
+          "number": "872",
+          "page": 95,
+          "text": "Отличается ли температура воды в кипящей кастрюле и температура пара кипящей воды?",
+          "source": "Перышкин, №872, с. 95",
+          "answer": "При нормальных условиях температура кипящей воды и насыщенного пара над ней одинакова — около 100 °C."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 123,
+      "title": "Кипение. Удельная теплота парообразования",
+      "video": "https://rutube.ru/video/efc5f16c17cfef3967faff1e8e9215af/?playlist=434141",
+      "tasks": [
+        {
+          "id": "123-1",
+          "number": "869",
+          "page": 95,
+          "text": "Выполняется ли закон сохранения энергии при испарении? При кипении?",
+          "source": "Перышкин, №869, с. 95",
+          "answer": "Да, закон сохранения энергии выполняется и при испарении, и при кипении."
+        },
+        {
+          "id": "123-2",
+          "number": "870",
+          "page": 95,
+          "text": "Если смочить руку эфиром, вы ощутите холод. Почему?",
+          "source": "Перышкин, №870, с. 95",
+          "answer": "Эфир быстро испаряется и забирает тепло от руки, поэтому ощущается холод."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 124,
+      "title": "Зависимость температуры кипения жидкости от давления",
+      "video": "https://rutube.ru/video/4df93d60ac78d3d14876a88b1cd04710/?playlist=434141",
+      "tasks": [
+        {
+          "id": "124-1",
+          "number": "411",
+          "page": 50,
+          "text": "В мензурку, площадь дна которой 20 см2, налита вода до высоты 10 см. Сколько граммов воды налито? Чему равно давление воды на дно мензурки?",
+          "source": "Перышкин, №411, с. 50",
+          "answer": "200 г; 1000 Па."
+        },
+        {
+          "id": "124-2",
+          "number": "424",
+          "page": 52,
+          "text": "Какой должна быть высота столба ртути и столба спирта, если этот столб производит давление 105 Па?",
+          "source": "Перышкин, №424, с. 52",
+          "answer": "Ртути 0,15м; спирта 12,16м."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 125,
+      "title": "Задачи на теплоту парообразования",
+      "video": "https://rutube.ru/video/8270742e5d95611f45c20dae2964d29f/?playlist=434141",
+      "tasks": [
+        {
+          "id": "125-1",
+          "number": "881",
+          "page": 95,
+          "text": "Какое количество энергии необходимо, чтобы 5 л воды при 0 °C довести до кипения и затем всю испарить?",
+          "source": "Перышкин, №881, с. 95",
+          "answer": "13,4 МДж."
+        },
+        {
+          "id": "125-2",
+          "number": "869",
+          "page": 95,
+          "text": "Выполняется ли закон сохранения энергии при испарении? При кипении?",
+          "source": "Перышкин, №869, с. 95",
+          "answer": "Да, закон сохранения энергии выполняется и при испарении, и при кипении."
+        },
+        {
+          "id": "125-3",
+          "number": "870",
+          "page": 95,
+          "text": "Если смочить руку эфиром, вы ощутите холод. Почему?",
+          "source": "Перышкин, №870, с. 95",
+          "answer": "Эфир быстро испаряется и забирает тепло от руки, поэтому ощущается холод."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 126,
+      "title": "Задачи на теплоту парообразования и конденсации",
+      "video": "https://rutube.ru/video/dc91e3de116023fa40aa6b614e6b8e1b/?playlist=434141",
+      "tasks": [
+        {
+          "id": "126-1",
+          "number": "871",
+          "page": 95,
+          "text": "Почему суп скорее остынет, если на него дуть?",
+          "source": "Перышкин, №871, с. 95",
+          "answer": "При обдувании быстрее удаляется тёплый пар над поверхностью супа, испарение усиливается, суп остывает быстрее."
+        },
+        {
+          "id": "126-2",
+          "number": "872",
+          "page": 95,
+          "text": "Отличается ли температура воды в кипящей кастрюле и температура пара кипящей воды?",
+          "source": "Перышкин, №872, с. 95",
+          "answer": "При нормальных условиях температура кипящей воды и насыщенного пара над ней одинакова — около 100 °C."
+        },
+        {
+          "id": "126-3",
+          "number": "876",
+          "page": 95,
+          "text": "Какое количество теплоты требуется для испарения 1 кг воды при температуре кипения? 1 кг эфира?",
+          "source": "Перышкин, №876, с. 95",
+          "answer": "2,3 МДж для воды, 0,4 МДж для эфи- ра."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 127,
+      "title": "Задачи на уравнение теплового баланса - 1",
+      "video": "https://rutube.ru/video/28f9e0d4fd2fe36d68143ed76ee35713/?playlist=434141",
+      "tasks": [
+        {
+          "id": "127-1",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        },
+        {
+          "id": "127-2",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        },
+        {
+          "id": "127-3",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 128,
+      "title": "Задачи на уравнение теплового баланса - 2",
+      "video": "https://rutube.ru/video/d9ea9cd71e3094b96a465fb4e0af263e/?playlist=434141",
+      "tasks": [
+        {
+          "id": "128-1",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        },
+        {
+          "id": "128-2",
+          "number": "751",
+          "page": 84,
+          "text": "Рассчитайте количество теплоты, необходимое, чтобы нагреть пруд объемом 300 м3 на 10 °C.",
+          "source": "Перышкин, №751, с. 84",
+          "answer": "126. 10* Дж."
+        },
+        {
+          "id": "128-3",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 130,
+      "title": "Тепловые двигатели, КПД теплового двигателя",
+      "video": "https://rutube.ru/video/6b203fd926eaf1f2d62b5f4ddbc345fb/?playlist=434141",
+      "tasks": [
+        {
+          "id": "130-1",
+          "number": "41",
+          "page": 101,
+          "text": "Тепловой двигатель мощностью 1500 кВт имеет КПД 30 %. Определите количество теплоты, получаемое двигателем в течение часа.",
+          "source": "Перышкин, №41, с. 101",
+          "answer": "≈ 1,8·10^10 Дж."
+        },
+        {
+          "id": "130-2",
+          "number": "18",
+          "page": 99,
+          "text": "Какое количество теплоты выделилось при торможении до полной остановки грузовика массой 6,27 т, ехавшего со скоростью 57,6 км/ч?",
+          "source": "Перышкин, №18, с. 99",
+          "answer": "≈ 8,0·10^5 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 131,
+      "title": "Паровая машина. Паровая турбина",
+      "video": "https://rutube.ru/video/e399a3ef134cdda72da8fd6384e9bd48/?playlist=434141",
+      "tasks": [
+        {
+          "id": "131-1",
+          "number": "19",
+          "page": 99,
+          "text": "Какая работа совершена внешними силами при обработке железной заготовки массой 300 г, если она нагрелась на 200 °C?",
+          "source": "Перышкин, №19, с. 99",
+          "answer": "≈ 2,8·10^4 Дж."
+        },
+        {
+          "id": "131-2",
+          "number": "41",
+          "page": 101,
+          "text": "Тепловой двигатель мощностью 1500 кВт имеет КПД 30 %. Определите количество теплоты, получаемое двигателем в течение часа.",
+          "source": "Перышкин, №41, с. 101",
+          "answer": "≈ 1,8·10^10 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 132,
+      "title": "Двигатель внутреннего сгорания",
+      "video": "https://rutube.ru/video/32ebbc5a65005fcbad27b6d518fb7e8f/?playlist=434141",
+      "tasks": [
+        {
+          "id": "132-1",
+          "number": "18",
+          "page": 99,
+          "text": "Какое количество теплоты выделилось при торможении до полной остановки грузовика массой 6,27 т, ехавшего со скоростью 57,6 км/ч?",
+          "source": "Перышкин, №18, с. 99",
+          "answer": "≈ 8,0·10^5 Дж."
+        },
+        {
+          "id": "132-2",
+          "number": "19",
+          "page": 99,
+          "text": "Какая работа совершена внешними силами при обработке железной заготовки массой 300 г, если она нагрелась на 200 °C?",
+          "source": "Перышкин, №19, с. 99",
+          "answer": "≈ 2,8·10^4 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 133,
+      "title": "Задачи на тепловые двигатели",
+      "video": "https://rutube.ru/video/8333fce015bcbfcedac67a24750a06fd/?playlist=434141",
+      "tasks": [
+        {
+          "id": "133-1",
+          "number": "41",
+          "page": 101,
+          "text": "Тепловой двигатель мощностью 1500 кВт имеет КПД 30 %. Определите количество теплоты, получаемое двигателем в течение часа.",
+          "source": "Перышкин, №41, с. 101",
+          "answer": "≈ 1,8·10^10 Дж."
+        },
+        {
+          "id": "133-2",
+          "number": "18",
+          "page": 99,
+          "text": "Какое количество теплоты выделилось при торможении до полной остановки грузовика массой 6,27 т, ехавшего со скоростью 57,6 км/ч?",
+          "source": "Перышкин, №18, с. 99",
+          "answer": "≈ 8,0·10^5 Дж."
+        },
+        {
+          "id": "133-3",
+          "number": "19",
+          "page": 99,
+          "text": "Какая работа совершена внешними силами при обработке железной заготовки массой 300 г, если она нагрелась на 200 °C?",
+          "source": "Перышкин, №19, с. 99",
+          "answer": "≈ 2,8·10^4 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 134,
+      "title": "Подготовка к КР по тепловым явлениям",
+      "video": "https://rutube.ru/video/b969f652a098f402b0a095c034b48020/?playlist=434141",
+      "tasks": [
+        {
+          "id": "134-1",
+          "number": "752",
+          "page": 84,
+          "text": "Какое количество теплоты нужно сообщить 1 кг воды, чтобы повысить ее температуру от 30 °C до 40 °C?",
+          "source": "Перышкин, №752, с. 84",
+          "answer": "42 кДж."
+        },
+        {
+          "id": "134-2",
+          "number": "749",
+          "page": 84,
+          "text": "Какое количество теплоты выделилось при остывании 250 г воды от 90 °C до 40 °C?",
+          "source": "Перышкин, №749, с. 84",
+          "answer": "52,5 кДж."
+        },
+        {
+          "id": "134-3",
+          "number": "750",
+          "page": 84,
+          "text": "Какое количество теплоты потребуется, чтобы 0,015 л воды нагреть на 1 °C?",
+          "source": "Перышкин, №750, с. 84",
+          "answer": "63 Дж."
+        }
+      ],
+      "module": {
+        "id": "heat",
+        "title": "Тепловые явления",
+        "short": "Тепло"
+      }
+    },
+    {
+      "id": 135,
+      "title": "Электризация тел. 2 рода электрических зарядов. Проводники и диэлектрики",
+      "video": "https://rutube.ru/video/b977b5080e2074e5d58d44927be02ed3/?playlist=434141",
+      "tasks": [
+        {
+          "id": "135-1",
+          "number": "950",
+          "page": 102,
+          "text": "После того как стеклянную палочку потерли, ее заряд стал равен 3,2 мкКл. Сколько электронов было снято с палочки при трении?",
+          "source": "Перышкин, №950, с. 102",
+          "answer": "2. 10'° электронов."
+        },
+        {
+          "id": "135-2",
+          "number": "951",
+          "page": 102,
+          "text": "На металлическом шарике находится 4,8·1010 избыточных электронов. Чему равен его заряд?",
+          "source": "Перышкин, №951, с. 102",
+          "answer": "-7,68 нКл."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 136,
+      "title": "Электроскоп. Электрометр",
+      "video": "https://rutube.ru/video/6dcc4146b44aec32e71581ed79e2daef/?playlist=434141",
+      "tasks": [
+        {
+          "id": "136-1",
+          "number": "952",
+          "page": 102,
+          "text": "Электроскоп зарядили до 3,2·10-9 Кл. Сколько избыточных электронов на электроскопе?",
+          "source": "Перышкин, №952, с. 102",
+          "answer": "2. 10° электронов."
+        },
+        {
+          "id": "136-2",
+          "number": "953",
+          "page": 102,
+          "text": "Можно ли наэлектризовать кусок металла? Какие условия для этого необходимы?",
+          "source": "Перышкин, №953, с. 102",
+          "answer": "Да, если кусок металла изолировать от земли, например держать на изолирующей подставке."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 137,
+      "title": "Электрическое поле. Делимость электрического заряда. Опыт Милликена-Иоффе",
+      "video": "https://rutube.ru/video/1b5bff290d5b6281aeb62ee71817934c/?playlist=434141",
+      "tasks": [
+        {
+          "id": "137-1",
+          "number": "954",
+          "page": 102,
+          "text": "При взаимном трении электризуются оба тела, но зарядами противоположного знака. Каким опытом это можно продемонстрировать?",
+          "source": "Перышкин, №954, с. 102",
+          "answer": "Например, потереть эбонитовую палочку о мех или стеклянную палочку о шёлк и проверить знаки зарядов электроскопом."
+        },
+        {
+          "id": "137-2",
+          "number": "956",
+          "page": 102,
+          "text": "Два разных по величине заряда находятся на некотором расстоянии друг от друга. Между ними помещен третий заряд одинакового с ними знака, который остается в равновесии. Ближе к какому из двух зарядов находится третий?",
+          "source": "Перышкин, №956, с. 102",
+          "answer": "Третий заряд находится ближе к меньшему по модулю заряду."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 138,
+      "title": "Строение атома",
+      "video": "https://rutube.ru/video/740260fbde891a3380d1daec098fe3e7/?playlist=434141",
+      "tasks": [
+        {
+          "id": "138-1",
+          "number": "950",
+          "page": 102,
+          "text": "После того как стеклянную палочку потерли, ее заряд стал равен 3,2 мкКл. Сколько электронов было снято с палочки при трении?",
+          "source": "Перышкин, №950, с. 102",
+          "answer": "2. 10'° электронов."
+        },
+        {
+          "id": "138-2",
+          "number": "951",
+          "page": 102,
+          "text": "На металлическом шарике находится 4,8·1010 избыточных электронов. Чему равен его заряд?",
+          "source": "Перышкин, №951, с. 102",
+          "answer": "-7,68 нКл."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 139,
+      "title": "Объяснение электрических явлений",
+      "video": "https://rutube.ru/video/12d3b24bbce60fc2584fa8859e31873d/?playlist=434141",
+      "tasks": [
+        {
+          "id": "139-1",
+          "number": "950",
+          "page": 102,
+          "text": "После того как стеклянную палочку потерли, ее заряд стал равен 3,2 мкКл. Сколько электронов было снято с палочки при трении?",
+          "source": "Перышкин, №950, с. 102",
+          "answer": "2. 10'° электронов."
+        },
+        {
+          "id": "139-2",
+          "number": "951",
+          "page": 102,
+          "text": "На металлическом шарике находится 4,8·1010 избыточных электронов. Чему равен его заряд?",
+          "source": "Перышкин, №951, с. 102",
+          "answer": "-7,68 нКл."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 140,
+      "title": "Закон Кулона",
+      "video": "https://rutube.ru/video/f19291349616376e045f5fbd009c2f7d/?playlist=434141",
+      "tasks": [
+        {
+          "id": "140-1",
+          "number": "952",
+          "page": 102,
+          "text": "Электроскоп зарядили до 3,2·10-9 Кл. Сколько избыточных электронов на электроскопе?",
+          "source": "Перышкин, №952, с. 102",
+          "answer": "2. 10° электронов."
+        },
+        {
+          "id": "140-2",
+          "number": "953",
+          "page": 102,
+          "text": "Можно ли наэлектризовать кусок металла? Какие условия для этого необходимы?",
+          "source": "Перышкин, №953, с. 102",
+          "answer": "Да, если кусок металла изолировать от земли, например держать на изолирующей подставке."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 141,
+      "title": "Закон сохранения заряда",
+      "video": "https://rutube.ru/video/7c29af606a64d7c02bcecc8dd9214299/?playlist=434141",
+      "tasks": [
+        {
+          "id": "141-1",
+          "number": "954",
+          "page": 102,
+          "text": "При взаимном трении электризуются оба тела, но зарядами противоположного знака. Каким опытом это можно продемонстрировать?",
+          "source": "Перышкин, №954, с. 102",
+          "answer": "Например, потереть эбонитовую палочку о мех или стеклянную палочку о шёлк и проверить знаки зарядов электроскопом."
+        },
+        {
+          "id": "141-2",
+          "number": "956",
+          "page": 102,
+          "text": "Два разных по величине заряда находятся на некотором расстоянии друг от друга. Между ними помещен третий заряд одинакового с ними знака, который остается в равновесии. Ближе к какому из двух зарядов находится третий?",
+          "source": "Перышкин, №956, с. 102",
+          "answer": "Третий заряд находится ближе к меньшему по модулю заряду."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 142,
+      "title": "Решение задач",
+      "video": "https://rutube.ru/video/3b800468edfacbd0896f71f4b72d1015/?playlist=434141",
+      "tasks": [
+        {
+          "id": "142-1",
+          "number": "950",
+          "page": 102,
+          "text": "После того как стеклянную палочку потерли, ее заряд стал равен 3,2 мкКл. Сколько электронов было снято с палочки при трении?",
+          "source": "Перышкин, №950, с. 102",
+          "answer": "2. 10'° электронов."
+        },
+        {
+          "id": "142-2",
+          "number": "951",
+          "page": 102,
+          "text": "На металлическом шарике находится 4,8·1010 избыточных электронов. Чему равен его заряд?",
+          "source": "Перышкин, №951, с. 102",
+          "answer": "-7,68 нКл."
+        },
+        {
+          "id": "142-3",
+          "number": "952",
+          "page": 102,
+          "text": "Электроскоп зарядили до 3,2·10-9 Кл. Сколько избыточных электронов на электроскопе?",
+          "source": "Перышкин, №952, с. 102",
+          "answer": "2. 10° электронов."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 143,
+      "title": "Электрический ток. Источники тока",
+      "video": "https://rutube.ru/video/87be46073fb03dddf89e5d0cea4da99e/?playlist=434141",
+      "tasks": [
+        {
+          "id": "143-1",
+          "number": "997",
+          "page": 108,
+          "text": "Выразите в амперах силу тока: 200 мА; 15 мкА; 8 кА.",
+          "source": "Перышкин, №997, с. 108",
+          "answer": "0,2 А; 1,5·10^-5 А; 8000 А."
+        },
+        {
+          "id": "143-2",
+          "number": "1000",
+          "page": 108,
+          "text": "Сила тока в проволоке равна 40 мкА. Какой электрический заряд проходит через поперечное сечение проволоки за 20 мин? Запишите ответ в кулонах, милликулонах, микрокулонах.",
+          "source": "Перышкин, №1000, с. 108",
+          "answer": "48.10? Кл."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 144,
+      "title": "Электрическая цепь и ее составные части",
+      "video": "https://rutube.ru/video/309bf45253ffae3d4fcb10ce84600257/?playlist=434141",
+      "tasks": [
+        {
+          "id": "144-1",
+          "number": "1001",
+          "page": 108,
+          "text": "Какой заряд пройдет через поперечное сечение электрической цепи водонагревателя в течение 3 мин работы при силе тока 5 А?",
+          "source": "Перышкин, №1001, с. 108",
+          "answer": "900 Кл."
+        },
+        {
+          "id": "144-2",
+          "number": "1002",
+          "page": 108,
+          "text": "Сколько электронов проходит через поперечное сечение электрической цепи электроутюга за 1 мс работы при силе тока 3,2 А?",
+          "source": "Перышкин, №1002, с. 108",
+          "answer": "2.10! электронов."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 145,
+      "title": "Действия электрического тока",
+      "video": "https://rutube.ru/video/1d32adce64f3b94ebdb5f1971df1c72f/?playlist=434141",
+      "tasks": [
+        {
+          "id": "145-1",
+          "number": "1003",
+          "page": 108,
+          "text": "Какой заряд проходит через поперечное сечение спирали электроплитки за 5 мин работы, если сила тока в цепи равна 1,2 А?",
+          "source": "Перышкин, №1003, с. 108",
+          "answer": "360 Кл."
+        },
+        {
+          "id": "145-2",
+          "number": "997",
+          "page": 108,
+          "text": "Выразите в амперах силу тока: 200 мА; 15 мкА; 8 кА.",
+          "source": "Перышкин, №997, с. 108",
+          "answer": "0,2 А; 1,5·10^-5 А; 8000 А."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 146,
+      "title": "Изображение схем электрических цепей",
+      "video": "https://rutube.ru/video/e686f0e2b23f6c12977cdffe520b616d/?playlist=434141",
+      "tasks": [
+        {
+          "id": "146-1",
+          "number": "1000",
+          "page": 108,
+          "text": "Сила тока в проволоке равна 40 мкА. Какой электрический заряд проходит через поперечное сечение проволоки за 20 мин? Запишите ответ в кулонах, милликулонах, микрокулонах.",
+          "source": "Перышкин, №1000, с. 108",
+          "answer": "48.10? Кл."
+        },
+        {
+          "id": "146-2",
+          "number": "1001",
+          "page": 108,
+          "text": "Какой заряд пройдет через поперечное сечение электрической цепи водонагревателя в течение 3 мин работы при силе тока 5 А?",
+          "source": "Перышкин, №1001, с. 108",
+          "answer": "900 Кл."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 147,
+      "title": "Сила тока. Единицы силы тока. Амперметры",
+      "video": "https://rutube.ru/video/7569a7e5ddb6949a7ff7b26e731eb981/?playlist=434141",
+      "tasks": [
+        {
+          "id": "147-1",
+          "number": "1002",
+          "page": 108,
+          "text": "Сколько электронов проходит через поперечное сечение электрической цепи электроутюга за 1 мс работы при силе тока 3,2 А?",
+          "source": "Перышкин, №1002, с. 108",
+          "answer": "2.10! электронов."
+        },
+        {
+          "id": "147-2",
+          "number": "1003",
+          "page": 108,
+          "text": "Какой заряд проходит через поперечное сечение спирали электроплитки за 5 мин работы, если сила тока в цепи равна 1,2 А?",
+          "source": "Перышкин, №1003, с. 108",
+          "answer": "360 Кл."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 148,
+      "title": "Электрическое напряжение. Вольтметры",
+      "video": "https://rutube.ru/video/c9843886f53e9927d60f5955af201476/?playlist=434141",
+      "tasks": [
+        {
+          "id": "148-1",
+          "number": "1010",
+          "page": 109,
+          "text": "Сопротивление осветительного прибора 1,2 Ом, напряжение 48 В. Какой силы ток проходит через прибор?",
+          "source": "Перышкин, №1010, с. 109",
+          "answer": "40 А."
+        },
+        {
+          "id": "148-2",
+          "number": "1011",
+          "page": 109,
+          "text": "Определите силу тока, проходящего через лампочку накаливания, если напряжение на ней 110 В, а сопротивление ее во время горения 80 Ом.",
+          "source": "Перышкин, №1011, с. 109",
+          "answer": "1,38 А."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 149,
+      "title": "Простейшие задачи на силу тока и напряжение",
+      "video": "https://rutube.ru/video/3ad6594542ad225f74a99e45153c72f5/?playlist=434141",
+      "tasks": [
+        {
+          "id": "149-1",
+          "number": "1012",
+          "page": 109,
+          "text": "Напряжение на электрическом утюге 220 В, а сопротивление его нагревательного элемента 50 Ом. Какой силы ток течет через утюг?",
+          "source": "Перышкин, №1012, с. 109",
+          "answer": "4,4 А."
+        },
+        {
+          "id": "149-2",
+          "number": "1015",
+          "page": 110,
+          "text": "По металлическому проводу сопротивлением 20 Ом идет ток силой 0,2 А. Определите напряжение на концах провода.",
+          "source": "Перышкин, №1015, с. 110",
+          "answer": "4 В."
+        },
+        {
+          "id": "149-3",
+          "number": "1017",
+          "page": 110,
+          "text": "Через электрическую лампочку сопротивлением 440 Ом течет ток силой 0,5 А. При каком напряжении в сети горит лампочка?",
+          "source": "Перышкин, №1017, с. 110",
+          "answer": "220 В."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 150,
+      "title": "Задачи на силу тока и напряжение - 2",
+      "video": "https://rutube.ru/video/7a88d907d724b6cf1f4cdae327a6e571/?playlist=434141",
+      "tasks": [
+        {
+          "id": "150-1",
+          "number": "1010",
+          "page": 109,
+          "text": "Сопротивление осветительного прибора 1,2 Ом, напряжение 48 В. Какой силы ток проходит через прибор?",
+          "source": "Перышкин, №1010, с. 109",
+          "answer": "40 А."
+        },
+        {
+          "id": "150-2",
+          "number": "1011",
+          "page": 109,
+          "text": "Определите силу тока, проходящего через лампочку накаливания, если напряжение на ней 110 В, а сопротивление ее во время горения 80 Ом.",
+          "source": "Перышкин, №1011, с. 109",
+          "answer": "1,38 А."
+        },
+        {
+          "id": "150-3",
+          "number": "1012",
+          "page": 109,
+          "text": "Напряжение на электрическом утюге 220 В, а сопротивление его нагревательного элемента 50 Ом. Какой силы ток течет через утюг?",
+          "source": "Перышкин, №1012, с. 109",
+          "answer": "4,4 А."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 151,
+      "title": "Зависимость силы тока от напряжения. Закон Ома",
+      "video": "https://rutube.ru/video/d544e9bf5a3edbadab0bb1b304723422/?playlist=434141",
+      "tasks": [
+        {
+          "id": "151-1",
+          "number": "1015",
+          "page": 110,
+          "text": "По металлическому проводу сопротивлением 20 Ом идет ток силой 0,2 А. Определите напряжение на концах провода.",
+          "source": "Перышкин, №1015, с. 110",
+          "answer": "4 В."
+        },
+        {
+          "id": "151-2",
+          "number": "1017",
+          "page": 110,
+          "text": "Через электрическую лампочку сопротивлением 440 Ом течет ток силой 0,5 А. При каком напряжении в сети горит лампочка?",
+          "source": "Перышкин, №1017, с. 110",
+          "answer": "220 В."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 152,
+      "title": "Простейшие задачи на закон Ома",
+      "video": "https://rutube.ru/video/d5374d33a29669e607229eeecbdaa318/?playlist=434141",
+      "tasks": [
+        {
+          "id": "152-1",
+          "number": "1010",
+          "page": 109,
+          "text": "Сопротивление осветительного прибора 1,2 Ом, напряжение 48 В. Какой силы ток проходит через прибор?",
+          "source": "Перышкин, №1010, с. 109",
+          "answer": "40 А."
+        },
+        {
+          "id": "152-2",
+          "number": "1011",
+          "page": 109,
+          "text": "Определите силу тока, проходящего через лампочку накаливания, если напряжение на ней 110 В, а сопротивление ее во время горения 80 Ом.",
+          "source": "Перышкин, №1011, с. 109",
+          "answer": "1,38 А."
+        },
+        {
+          "id": "152-3",
+          "number": "1012",
+          "page": 109,
+          "text": "Напряжение на электрическом утюге 220 В, а сопротивление его нагревательного элемента 50 Ом. Какой силы ток течет через утюг?",
+          "source": "Перышкин, №1012, с. 109",
+          "answer": "4,4 А."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 153,
+      "title": "Вычисление сопротивления проводника. Удельное сопротивление",
+      "video": "https://rutube.ru/video/c915814d161b2b502f8a9c3e04c9fcde/?playlist=434141",
+      "tasks": [
+        {
+          "id": "153-1",
+          "number": "1035",
+          "page": 112,
+          "text": "Выразите в омах значения сопротивлений: 500 мОм; 0,2 кОм; 80 МОм.",
+          "source": "Перышкин, №1035, с. 112",
+          "answer": "0,5 Ом; 200 Ом; 8·10^7 Ом."
+        },
+        {
+          "id": "153-2",
+          "number": "1036",
+          "page": 112,
+          "text": "Два провода изготовлены из одного материала, и площади их сечений одинаковы. Во сколько раз сопротивление провода длиной 10 м больше сопротивления провода длиной 1,5 м?",
+          "source": "Перышкин, №1036, с. 112",
+          "answer": "Сопротивление первого будет больше в 6,7 раза."
+        },
+        {
+          "id": "153-3",
+          "number": "1038",
+          "page": 112,
+          "text": "Железная и медная проволоки равной длины имеют одинаковые сечения. Одинаково ли сопротивление проволок? Если нет, какая из них имеет большее сопротивление и во сколько раз?",
+          "source": "Перышкин, №1038, с. 112",
+          "answer": "Железная; в 5,9 раза."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 154,
+      "title": "Задачи на вычисление сопротивления проводника - 1",
+      "video": "https://rutube.ru/video/ac3f2e43533e82cc3fe2ccd1530558d0/?playlist=434141",
+      "tasks": [
+        {
+          "id": "154-1",
+          "number": "1039",
+          "page": 112,
+          "text": "Медный тросик имеет длину 100 м и поперечное сечение 2 мм2. Чему равно его сопротивление?",
+          "source": "Перышкин, №1039, с. 112",
+          "answer": "0,85 Ом. 229"
+        },
+        {
+          "id": "154-2",
+          "number": "1042",
+          "page": 112,
+          "text": "Медный трамвайный провод имеет длину 3 км и площадь поперечного сечения 30 мм2. Чему равно сопротивление провода?",
+          "source": "Перышкин, №1042, с. 112",
+          "answer": "1,7 Ом."
+        },
+        {
+          "id": "154-3",
+          "number": "1047",
+          "page": 113,
+          "text": "Удельное сопротивление никелина 0,45 мкОм·м. Объясните, что это значит.",
+          "source": "Перышкин, №1047, с. 113",
+          "answer": "Это значит, что проводник из никелина длиной 1 м и площадью поперечного сечения 1 м² имеет сопротивление 0,45 мкОм."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 155,
+      "title": "Реостаты",
+      "video": "https://rutube.ru/video/29435a46c25f6a9bbb184edfd42ad3e3/?playlist=434141",
+      "tasks": [
+        {
+          "id": "155-1",
+          "number": "1056",
+          "page": 114,
+          "text": "Какова длина медной проволоки сечением 0,8 мм2 и сопротивлением 2 Ом?",
+          "source": "Перышкин, №1056, с. 114",
+          "answer": "94,1 м."
+        },
+        {
+          "id": "155-2",
+          "number": "1035",
+          "page": 112,
+          "text": "Выразите в омах значения сопротивлений: 500 мОм; 0,2 кОм; 80 МОм.",
+          "source": "Перышкин, №1035, с. 112",
+          "answer": "0,5 Ом; 200 Ом; 8·10^7 Ом."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 156,
+      "title": "Задачи на вычисление сопротивления проводника - 2",
+      "video": "https://rutube.ru/video/1776ea0ff70e81aa1d4cb8ce759ff923/?playlist=434141",
+      "tasks": [
+        {
+          "id": "156-1",
+          "number": "1036",
+          "page": 112,
+          "text": "Два провода изготовлены из одного материала, и площади их сечений одинаковы. Во сколько раз сопротивление провода длиной 10 м больше сопротивления провода длиной 1,5 м?",
+          "source": "Перышкин, №1036, с. 112",
+          "answer": "Сопротивление первого будет больше в 6,7 раза."
+        },
+        {
+          "id": "156-2",
+          "number": "1038",
+          "page": 112,
+          "text": "Железная и медная проволоки равной длины имеют одинаковые сечения. Одинаково ли сопротивление проволок? Если нет, какая из них имеет большее сопротивление и во сколько раз?",
+          "source": "Перышкин, №1038, с. 112",
+          "answer": "Железная; в 5,9 раза."
+        },
+        {
+          "id": "156-3",
+          "number": "1039",
+          "page": 112,
+          "text": "Медный тросик имеет длину 100 м и поперечное сечение 2 мм2. Чему равно его сопротивление?",
+          "source": "Перышкин, №1039, с. 112",
+          "answer": "0,85 Ом. 229"
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 157,
+      "title": "Последовательное и параллельное соединение проводников",
+      "video": "https://rutube.ru/video/a036d4f56c1ecabd03529dda169b75a4/?playlist=434141",
+      "tasks": [
+        {
+          "id": "157-1",
+          "number": "1116",
+          "page": 121,
+          "text": "В комнатной электропроводке включено параллельно 4 лампы, каждая сопротивлением 330 Ом. Ток в каждой лампе 0,3 А. Определите ток, текущий по электропроводке, и сопротивление всей группы ламп.",
+          "source": "Перышкин, №1116, с. 121",
+          "answer": "82,5 Ом; 1,2 А."
+        },
+        {
+          "id": "157-2",
+          "number": "1119",
+          "page": 122,
+          "text": "Больше или меньше суммы сопротивлений общее сопротивление двух проводников, включенных последовательно?",
+          "source": "Перышкин, №1119, с. 122",
+          "answer": "При последовательном соединении общее сопротивление равно сумме сопротивлений."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 158,
+      "title": "Задачи на соединение проводников - 1",
+      "video": "https://rutube.ru/video/25319c309e432ec053189db1c2300394/?playlist=434141",
+      "tasks": [
+        {
+          "id": "158-1",
+          "number": "1120",
+          "page": 122,
+          "text": "Больше или меньше суммы сопротивлений общее сопротивление двух проводников, включенных параллельно?",
+          "source": "Перышкин, №1120, с. 122",
+          "answer": "При параллельном соединении общее сопротивление меньше каждого из сопротивлений ветвей."
+        },
+        {
+          "id": "158-2",
+          "number": "1122",
+          "page": 122,
+          "text": "Две проволоки - алюминиевая и никелевая - одинаковой длины и одинакового сечения включены в цепь параллельно. По какой из них пойдет ток большей силы? Почему?",
+          "source": "Перышкин, №1122, с. 122",
+          "answer": "Больший ток пойдёт по алюминиевой проволоке, потому что её сопротивление меньше."
+        },
+        {
+          "id": "158-3",
+          "number": "1116",
+          "page": 121,
+          "text": "В комнатной электропроводке включено параллельно 4 лампы, каждая сопротивлением 330 Ом. Ток в каждой лампе 0,3 А. Определите ток, текущий по электропроводке, и сопротивление всей группы ламп.",
+          "source": "Перышкин, №1116, с. 121",
+          "answer": "82,5 Ом; 1,2 А."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 159,
+      "title": "Задачи на соединение проводников - 2",
+      "video": "https://rutube.ru/video/bed69ae3a16de46593ed90b9c0688795/?playlist=434141",
+      "tasks": [
+        {
+          "id": "159-1",
+          "number": "1119",
+          "page": 122,
+          "text": "Больше или меньше суммы сопротивлений общее сопротивление двух проводников, включенных последовательно?",
+          "source": "Перышкин, №1119, с. 122",
+          "answer": "При последовательном соединении общее сопротивление равно сумме сопротивлений."
+        },
+        {
+          "id": "159-2",
+          "number": "1120",
+          "page": 122,
+          "text": "Больше или меньше суммы сопротивлений общее сопротивление двух проводников, включенных параллельно?",
+          "source": "Перышкин, №1120, с. 122",
+          "answer": "При параллельном соединении общее сопротивление меньше каждого из сопротивлений ветвей."
+        },
+        {
+          "id": "159-3",
+          "number": "1122",
+          "page": 122,
+          "text": "Две проволоки - алюминиевая и никелевая - одинаковой длины и одинакового сечения включены в цепь параллельно. По какой из них пойдет ток большей силы? Почему?",
+          "source": "Перышкин, №1122, с. 122",
+          "answer": "Больший ток пойдёт по алюминиевой проволоке, потому что её сопротивление меньше."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 160,
+      "title": "Задачи на соединение проводников - 3",
+      "video": "https://rutube.ru/video/5fd0e8a75a851c79b07e940da669ff27/?playlist=434141",
+      "tasks": [
+        {
+          "id": "160-1",
+          "number": "1116",
+          "page": 121,
+          "text": "В комнатной электропроводке включено параллельно 4 лампы, каждая сопротивлением 330 Ом. Ток в каждой лампе 0,3 А. Определите ток, текущий по электропроводке, и сопротивление всей группы ламп.",
+          "source": "Перышкин, №1116, с. 121",
+          "answer": "82,5 Ом; 1,2 А."
+        },
+        {
+          "id": "160-2",
+          "number": "1119",
+          "page": 122,
+          "text": "Больше или меньше суммы сопротивлений общее сопротивление двух проводников, включенных последовательно?",
+          "source": "Перышкин, №1119, с. 122",
+          "answer": "При последовательном соединении общее сопротивление равно сумме сопротивлений."
+        },
+        {
+          "id": "160-3",
+          "number": "1120",
+          "page": 122,
+          "text": "Больше или меньше суммы сопротивлений общее сопротивление двух проводников, включенных параллельно?",
+          "source": "Перышкин, №1120, с. 122",
+          "answer": "При параллельном соединении общее сопротивление меньше каждого из сопротивлений ветвей."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 161,
+      "title": "Задачи на соединение проводников - 4",
+      "video": "https://rutube.ru/video/c3477c48dc49213dd853fbaeb9fe8a4b/?playlist=434141",
+      "tasks": [
+        {
+          "id": "161-1",
+          "number": "1122",
+          "page": 122,
+          "text": "Две проволоки - алюминиевая и никелевая - одинаковой длины и одинакового сечения включены в цепь параллельно. По какой из них пойдет ток большей силы? Почему?",
+          "source": "Перышкин, №1122, с. 122",
+          "answer": "Больший ток пойдёт по алюминиевой проволоке, потому что её сопротивление меньше."
+        },
+        {
+          "id": "161-2",
+          "number": "1116",
+          "page": 121,
+          "text": "В комнатной электропроводке включено параллельно 4 лампы, каждая сопротивлением 330 Ом. Ток в каждой лампе 0,3 А. Определите ток, текущий по электропроводке, и сопротивление всей группы ламп.",
+          "source": "Перышкин, №1116, с. 121",
+          "answer": "82,5 Ом; 1,2 А."
+        },
+        {
+          "id": "161-3",
+          "number": "1119",
+          "page": 122,
+          "text": "Больше или меньше суммы сопротивлений общее сопротивление двух проводников, включенных последовательно?",
+          "source": "Перышкин, №1119, с. 122",
+          "answer": "При последовательном соединении общее сопротивление равно сумме сопротивлений."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 162,
+      "title": "Задачи на соединение проводников - 5",
+      "video": "https://rutube.ru/video/f5464925b4d4bddd1bf1de7ee63c008e/?playlist=434141",
+      "tasks": [
+        {
+          "id": "162-1",
+          "number": "1120",
+          "page": 122,
+          "text": "Больше или меньше суммы сопротивлений общее сопротивление двух проводников, включенных параллельно?",
+          "source": "Перышкин, №1120, с. 122",
+          "answer": "При параллельном соединении общее сопротивление меньше каждого из сопротивлений ветвей."
+        },
+        {
+          "id": "162-2",
+          "number": "1122",
+          "page": 122,
+          "text": "Две проволоки - алюминиевая и никелевая - одинаковой длины и одинакового сечения включены в цепь параллельно. По какой из них пойдет ток большей силы? Почему?",
+          "source": "Перышкин, №1122, с. 122",
+          "answer": "Больший ток пойдёт по алюминиевой проволоке, потому что её сопротивление меньше."
+        },
+        {
+          "id": "162-3",
+          "number": "1116",
+          "page": 121,
+          "text": "В комнатной электропроводке включено параллельно 4 лампы, каждая сопротивлением 330 Ом. Ток в каждой лампе 0,3 А. Определите ток, текущий по электропроводке, и сопротивление всей группы ламп.",
+          "source": "Перышкин, №1116, с. 121",
+          "answer": "82,5 Ом; 1,2 А."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 163,
+      "title": "Работа и мощность электрического тока",
+      "video": "https://rutube.ru/video/b6d05e3fc5d3aa89355294331432dacc/?playlist=434141",
+      "tasks": [
+        {
+          "id": "163-1",
+          "number": "1142",
+          "page": 125,
+          "text": "При включенном освещении через провода и нить электролампы проходит ток одинаковой силы. Почему добела накаляется только нить лампы?",
+          "source": "Перышкин, №1142, с. 125",
+          "answer": "Нить лампы имеет гораздо большее сопротивление и сильно нагревается; провода имеют малое сопротивление."
+        },
+        {
+          "id": "163-2",
+          "number": "1143",
+          "page": 125,
+          "text": "Включенный в сеть утюг непрерывно выделяет теплоту. Почему его обмотка не перегорает?",
+          "source": "Перышкин, №1143, с. 125",
+          "answer": "Нагревательный элемент рассчитан на длительную работу и отдаёт тепло окружающим телам; температура не растёт безгранично."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 164,
+      "title": "Задачи на работу и мощность тока",
+      "video": "https://rutube.ru/video/bb7faf9e54552e02cafbfdf983c63c2d/?playlist=434141",
+      "tasks": [
+        {
+          "id": "164-1",
+          "number": "550",
+          "page": 64,
+          "text": "Какую работу совершает двигатель мотоцикла мощностью 200 кВт за 30 мин?",
+          "source": "Перышкин, №550, с. 64",
+          "answer": "360 МДж."
+        },
+        {
+          "id": "164-2",
+          "number": "551",
+          "page": 65,
+          "text": "Элеватор поднимает в час 720000 кг зерна на высоту 25 м. Определите необходимую для этого мощность элеватора.",
+          "source": "Перышкин, №551, с. 65",
+          "answer": "49 кВт."
+        },
+        {
+          "id": "164-3",
+          "number": "552",
+          "page": 65,
+          "text": "В шахте на глубине 100 м каждую минуту прибывает 4,5 м3 воды. Какой мощности требуется насос для откачки этой воды на поверхность?",
+          "source": "Перышкин, №552, с. 65",
+          "answer": "73,5 кВт."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 165,
+      "title": "Закон Джоуля-Ленца",
+      "video": "https://rutube.ru/video/14f001f255625e916408f04b0af0be47/?playlist=434141",
+      "tasks": [
+        {
+          "id": "165-1",
+          "number": "1142",
+          "page": 125,
+          "text": "При включенном освещении через провода и нить электролампы проходит ток одинаковой силы. Почему добела накаляется только нить лампы?",
+          "source": "Перышкин, №1142, с. 125",
+          "answer": "Нить лампы имеет гораздо большее сопротивление и сильно нагревается; провода имеют малое сопротивление."
+        },
+        {
+          "id": "165-2",
+          "number": "1143",
+          "page": 125,
+          "text": "Включенный в сеть утюг непрерывно выделяет теплоту. Почему его обмотка не перегорает?",
+          "source": "Перышкин, №1143, с. 125",
+          "answer": "Нагревательный элемент рассчитан на длительную работу и отдаёт тепло окружающим телам; температура не растёт безгранично."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 166,
+      "title": "Лампа накаливания. Электронагревательные приборы. КЗ. Плавкие предохранители.",
+      "video": "https://rutube.ru/video/be1716ae20b03e671eb9cde17f121238/?playlist=434141",
+      "tasks": [
+        {
+          "id": "166-1",
+          "number": "1146",
+          "page": 126,
+          "text": "При изменении напряжения меняется ли мощность, потребляемая прибором? Почему?",
+          "source": "Перышкин, №1146, с. 126",
+          "answer": "Да, мощность меняется, потому что она зависит от напряжения: при постоянном сопротивлении P = U²/R."
+        },
+        {
+          "id": "166-2",
+          "number": "1151",
+          "page": 126,
+          "text": "Почему проводочки из легкоплавких металлов применяют в качестве предохранителей для электрической цепи?",
+          "source": "Перышкин, №1151, с. 126",
+          "answer": "Они плавятся при чрезмерном токе и размыкают цепь, защищая приборы и проводку."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 167,
+      "title": "Задачи на расчет электрических цепей - 1",
+      "video": "https://rutube.ru/video/f32a5c0b977f792e231cb0e73721b0e0/?playlist=434141",
+      "tasks": [
+        {
+          "id": "167-1",
+          "number": "1152",
+          "page": 126,
+          "text": "Можно ли вместо перегоревшего предохранителя вставить толстую проволоку?",
+          "source": "Перышкин, №1152, с. 126",
+          "answer": "Нет, толстая проволока может не расплавиться при опасном токе, поэтому защита не сработает."
+        },
+        {
+          "id": "167-2",
+          "number": "1142",
+          "page": 125,
+          "text": "При включенном освещении через провода и нить электролампы проходит ток одинаковой силы. Почему добела накаляется только нить лампы?",
+          "source": "Перышкин, №1142, с. 125",
+          "answer": "Нить лампы имеет гораздо большее сопротивление и сильно нагревается; провода имеют малое сопротивление."
+        },
+        {
+          "id": "167-3",
+          "number": "1143",
+          "page": 125,
+          "text": "Включенный в сеть утюг непрерывно выделяет теплоту. Почему его обмотка не перегорает?",
+          "source": "Перышкин, №1143, с. 125",
+          "answer": "Нагревательный элемент рассчитан на длительную работу и отдаёт тепло окружающим телам; температура не растёт безгранично."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 168,
+      "title": "Задачи на расчет электрических цепей - 2",
+      "video": "https://rutube.ru/video/b2cef51166d3025a87c09a763522fb68/?playlist=434141",
+      "tasks": [
+        {
+          "id": "168-1",
+          "number": "1146",
+          "page": 126,
+          "text": "При изменении напряжения меняется ли мощность, потребляемая прибором? Почему?",
+          "source": "Перышкин, №1146, с. 126",
+          "answer": "Да, мощность меняется, потому что она зависит от напряжения: при постоянном сопротивлении P = U²/R."
+        },
+        {
+          "id": "168-2",
+          "number": "1151",
+          "page": 126,
+          "text": "Почему проводочки из легкоплавких металлов применяют в качестве предохранителей для электрической цепи?",
+          "source": "Перышкин, №1151, с. 126",
+          "answer": "Они плавятся при чрезмерном токе и размыкают цепь, защищая приборы и проводку."
+        },
+        {
+          "id": "168-3",
+          "number": "1152",
+          "page": 126,
+          "text": "Можно ли вместо перегоревшего предохранителя вставить толстую проволоку?",
+          "source": "Перышкин, №1152, с. 126",
+          "answer": "Нет, толстая проволока может не расплавиться при опасном токе, поэтому защита не сработает."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 169,
+      "title": "Задачи на расчет электрических цепей - 3",
+      "video": "https://rutube.ru/video/733f3f6143bca4a4efec1ecb856840d0/?playlist=434141",
+      "tasks": [
+        {
+          "id": "169-1",
+          "number": "1142",
+          "page": 125,
+          "text": "При включенном освещении через провода и нить электролампы проходит ток одинаковой силы. Почему добела накаляется только нить лампы?",
+          "source": "Перышкин, №1142, с. 125",
+          "answer": "Нить лампы имеет гораздо большее сопротивление и сильно нагревается; провода имеют малое сопротивление."
+        },
+        {
+          "id": "169-2",
+          "number": "1143",
+          "page": 125,
+          "text": "Включенный в сеть утюг непрерывно выделяет теплоту. Почему его обмотка не перегорает?",
+          "source": "Перышкин, №1143, с. 125",
+          "answer": "Нагревательный элемент рассчитан на длительную работу и отдаёт тепло окружающим телам; температура не растёт безгранично."
+        },
+        {
+          "id": "169-3",
+          "number": "1146",
+          "page": 126,
+          "text": "При изменении напряжения меняется ли мощность, потребляемая прибором? Почему?",
+          "source": "Перышкин, №1146, с. 126",
+          "answer": "Да, мощность меняется, потому что она зависит от напряжения: при постоянном сопротивлении P = U²/R."
+        }
+      ],
+      "module": {
+        "id": "electricity",
+        "title": "Электрические явления и ток",
+        "short": "Электричество"
+      }
+    },
+    {
+      "id": 170,
+      "title": "Магнитное поле. Линии магнитного поля",
+      "video": "https://rutube.ru/video/0460a0e088bf3aa4c9c66e2607225474/?playlist=434141",
+      "tasks": [
+        {
+          "id": "170-1",
+          "number": "1226",
+          "page": 134,
+          "text": "На столе перемешались железные и деревянные опилки. Можно ли их отделить друг от друга?",
+          "source": "Перышкин, №1226, с. 134",
+          "answer": "Да, железные опилки можно отделить магнитом."
+        },
+        {
+          "id": "170-2",
+          "number": "1227",
+          "page": 134,
+          "text": "В мастерской рассыпались вперемежку железные и латунные мелкие стружки. Как отделить их друг от друга?",
+          "source": "Перышкин, №1227, с. 134",
+          "answer": "Поднести магнит: железные стружки притянутся, латунные — нет."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 171,
+      "title": "Магнитное поле витка и катушки с током",
+      "video": "https://rutube.ru/video/9119c160b17954b1d5703fb099121257/?playlist=434141",
+      "tasks": [
+        {
+          "id": "171-1",
+          "number": "1228",
+          "page": 134,
+          "text": "Если к компасу поднести кусок железа, изменится ли при этом направление стрелки?",
+          "source": "Перышкин, №1228, с. 134",
+          "answer": "Да, направление стрелки может измениться, так как железо намагничивается в магнитном поле."
+        },
+        {
+          "id": "171-2",
+          "number": "1229",
+          "page": 134,
+          "text": "В некоторых местностях стрелка компаса отклоняется от направления на север. Чем вызвано такое поведение стрелки?",
+          "source": "Перышкин, №1229, с. 134",
+          "answer": "Это вызвано местными магнитными аномалиями и влиянием магнитных пород."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 172,
+      "title": "Постоянные магниты. Гипотеза Ампера",
+      "video": "https://rutube.ru/video/7e4a81642d898a7cde322c00e647bd93/?playlist=434141",
+      "tasks": [
+        {
+          "id": "172-1",
+          "number": "1230",
+          "page": 134,
+          "text": "К северному полюсу магнитной стрелки поднесли железный предмет, и стрелка отклонилась от железа. Почему?",
+          "source": "Перышкин, №1230, с. 134",
+          "answer": "Железный предмет намагничивается так, что ближайший к стрелке конец становится одноимённым с северным полюсом стрелки."
+        },
+        {
+          "id": "172-2",
+          "number": "1226",
+          "page": 134,
+          "text": "На столе перемешались железные и деревянные опилки. Можно ли их отделить друг от друга?",
+          "source": "Перышкин, №1226, с. 134",
+          "answer": "Да, железные опилки можно отделить магнитом."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 173,
+      "title": "Электромагниты",
+      "video": "https://rutube.ru/video/c6be21e483bf399148b19b2d8f3a9b80/?playlist=434141",
+      "tasks": [
+        {
+          "id": "173-1",
+          "number": "1227",
+          "page": 134,
+          "text": "В мастерской рассыпались вперемежку железные и латунные мелкие стружки. Как отделить их друг от друга?",
+          "source": "Перышкин, №1227, с. 134",
+          "answer": "Поднести магнит: железные стружки притянутся, латунные — нет."
+        },
+        {
+          "id": "173-2",
+          "number": "1228",
+          "page": 134,
+          "text": "Если к компасу поднести кусок железа, изменится ли при этом направление стрелки?",
+          "source": "Перышкин, №1228, с. 134",
+          "answer": "Да, направление стрелки может измениться, так как железо намагничивается в магнитном поле."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 174,
+      "title": "Применение электромагнитов",
+      "video": "https://rutube.ru/video/e113191e01ea7969ab3a889d7b7f468a/?playlist=434141",
+      "tasks": [
+        {
+          "id": "174-1",
+          "number": "1229",
+          "page": 134,
+          "text": "В некоторых местностях стрелка компаса отклоняется от направления на север. Чем вызвано такое поведение стрелки?",
+          "source": "Перышкин, №1229, с. 134",
+          "answer": "Это вызвано местными магнитными аномалиями и влиянием магнитных пород."
+        },
+        {
+          "id": "174-2",
+          "number": "1230",
+          "page": 134,
+          "text": "К северному полюсу магнитной стрелки поднесли железный предмет, и стрелка отклонилась от железа. Почему?",
+          "source": "Перышкин, №1230, с. 134",
+          "answer": "Железный предмет намагничивается так, что ближайший к стрелке конец становится одноимённым с северным полюсом стрелки."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 175,
+      "title": "Магнитное поле Земли",
+      "video": "https://rutube.ru/video/a27ebbd8361be3dd14f2c7d4472658ff/?playlist=434141",
+      "tasks": [
+        {
+          "id": "175-1",
+          "number": "1226",
+          "page": 134,
+          "text": "На столе перемешались железные и деревянные опилки. Можно ли их отделить друг от друга?",
+          "source": "Перышкин, №1226, с. 134",
+          "answer": "Да, железные опилки можно отделить магнитом."
+        },
+        {
+          "id": "175-2",
+          "number": "1227",
+          "page": 134,
+          "text": "В мастерской рассыпались вперемежку железные и латунные мелкие стружки. Как отделить их друг от друга?",
+          "source": "Перышкин, №1227, с. 134",
+          "answer": "Поднести магнит: железные стружки притянутся, латунные — нет."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 176,
+      "title": "Телеграфный аппарат",
+      "video": "https://rutube.ru/video/2860793130dbe208cc2508615e526c70/?playlist=434141",
+      "tasks": [
+        {
+          "id": "176-1",
+          "number": "1228",
+          "page": 134,
+          "text": "Если к компасу поднести кусок железа, изменится ли при этом направление стрелки?",
+          "source": "Перышкин, №1228, с. 134",
+          "answer": "Да, направление стрелки может измениться, так как железо намагничивается в магнитном поле."
+        },
+        {
+          "id": "176-2",
+          "number": "1229",
+          "page": 134,
+          "text": "В некоторых местностях стрелка компаса отклоняется от направления на север. Чем вызвано такое поведение стрелки?",
+          "source": "Перышкин, №1229, с. 134",
+          "answer": "Это вызвано местными магнитными аномалиями и влиянием магнитных пород."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 177,
+      "title": "Действие магнитного поля на проводник с током",
+      "video": "https://rutube.ru/video/c121816e9661a6d0f2664047ceb10020/?playlist=434141",
+      "tasks": [
+        {
+          "id": "177-1",
+          "number": "1230",
+          "page": 134,
+          "text": "К северному полюсу магнитной стрелки поднесли железный предмет, и стрелка отклонилась от железа. Почему?",
+          "source": "Перышкин, №1230, с. 134",
+          "answer": "Железный предмет намагничивается так, что ближайший к стрелке конец становится одноимённым с северным полюсом стрелки."
+        },
+        {
+          "id": "177-2",
+          "number": "1226",
+          "page": 134,
+          "text": "На столе перемешались железные и деревянные опилки. Можно ли их отделить друг от друга?",
+          "source": "Перышкин, №1226, с. 134",
+          "answer": "Да, железные опилки можно отделить магнитом."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 178,
+      "title": "Рамка с током в магнитном поле. Электродвигатель",
+      "video": "https://rutube.ru/video/b9f318e9c29b6026a73c058aa353d352/?playlist=434141",
+      "tasks": [
+        {
+          "id": "178-1",
+          "number": "1227",
+          "page": 134,
+          "text": "В мастерской рассыпались вперемежку железные и латунные мелкие стружки. Как отделить их друг от друга?",
+          "source": "Перышкин, №1227, с. 134",
+          "answer": "Поднести магнит: железные стружки притянутся, латунные — нет."
+        },
+        {
+          "id": "178-2",
+          "number": "1228",
+          "page": 134,
+          "text": "Если к компасу поднести кусок железа, изменится ли при этом направление стрелки?",
+          "source": "Перышкин, №1228, с. 134",
+          "answer": "Да, направление стрелки может измениться, так как железо намагничивается в магнитном поле."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 179,
+      "title": "Электроизмерительные приборы",
+      "video": "https://rutube.ru/video/0f273c1d49f1339210dc37bee263adc7/?playlist=434141",
+      "tasks": [
+        {
+          "id": "179-1",
+          "number": "1229",
+          "page": 134,
+          "text": "В некоторых местностях стрелка компаса отклоняется от направления на север. Чем вызвано такое поведение стрелки?",
+          "source": "Перышкин, №1229, с. 134",
+          "answer": "Это вызвано местными магнитными аномалиями и влиянием магнитных пород."
+        },
+        {
+          "id": "179-2",
+          "number": "1230",
+          "page": 134,
+          "text": "К северному полюсу магнитной стрелки поднесли железный предмет, и стрелка отклонилась от железа. Почему?",
+          "source": "Перышкин, №1230, с. 134",
+          "answer": "Железный предмет намагничивается так, что ближайший к стрелке конец становится одноимённым с северным полюсом стрелки."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 180,
+      "title": "Задачи на магнитные явления",
+      "video": "https://rutube.ru/video/8e01fa134ec61766cc7624a237513dab/?playlist=434141",
+      "tasks": [
+        {
+          "id": "180-1",
+          "number": "1226",
+          "page": 134,
+          "text": "На столе перемешались железные и деревянные опилки. Можно ли их отделить друг от друга?",
+          "source": "Перышкин, №1226, с. 134",
+          "answer": "Да, железные опилки можно отделить магнитом."
+        },
+        {
+          "id": "180-2",
+          "number": "1227",
+          "page": 134,
+          "text": "В мастерской рассыпались вперемежку железные и латунные мелкие стружки. Как отделить их друг от друга?",
+          "source": "Перышкин, №1227, с. 134",
+          "answer": "Поднести магнит: железные стружки притянутся, латунные — нет."
+        },
+        {
+          "id": "180-3",
+          "number": "1228",
+          "page": 134,
+          "text": "Если к компасу поднести кусок железа, изменится ли при этом направление стрелки?",
+          "source": "Перышкин, №1228, с. 134",
+          "answer": "Да, направление стрелки может измениться, так как железо намагничивается в магнитном поле."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 181,
+      "title": "Электромагнитная индукция",
+      "video": "https://rutube.ru/video/77fb92d57114f5d3548712a1a77dcbbd/?playlist=434141",
+      "tasks": [
+        {
+          "id": "181-1",
+          "number": "1229",
+          "page": 134,
+          "text": "В некоторых местностях стрелка компаса отклоняется от направления на север. Чем вызвано такое поведение стрелки?",
+          "source": "Перышкин, №1229, с. 134",
+          "answer": "Это вызвано местными магнитными аномалиями и влиянием магнитных пород."
+        },
+        {
+          "id": "181-2",
+          "number": "1230",
+          "page": 134,
+          "text": "К северному полюсу магнитной стрелки поднесли железный предмет, и стрелка отклонилась от железа. Почему?",
+          "source": "Перышкин, №1230, с. 134",
+          "answer": "Железный предмет намагничивается так, что ближайший к стрелке конец становится одноимённым с северным полюсом стрелки."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 182,
+      "title": "Вихревые токи. Задачи на правило Ленца",
+      "video": "https://rutube.ru/video/645d8d8d50557e78da0cb2c85a63b6f7/?playlist=434141",
+      "tasks": [
+        {
+          "id": "182-1",
+          "number": "1824",
+          "page": 216,
+          "text": "Каково должно быть напряжение для передачи мощности 1000 кВт током 100 А?",
+          "source": "Перышкин, №1824, с. 216",
+          "answer": "10000 В."
+        },
+        {
+          "id": "182-2",
+          "number": "1825",
+          "page": 216,
+          "text": "Почему при передаче электрической энергии на большие расстояния экономнее пользоваться током высокого напряжения?",
+          "source": "Перышкин, №1825, с. 216",
+          "answer": "При высоком напряжении при той же мощности сила тока меньше, поэтому потери на нагрев проводов меньше."
+        },
+        {
+          "id": "182-3",
+          "number": "1802",
+          "page": 213,
+          "text": "Рама грузовика представляет собой замкнутый контур. Будет ли в ней возникать индукционный ток при движении машины?",
+          "source": "Перышкин, №1802, с. 213",
+          "answer": "Если магнитный поток через контур рамы не изменяется, индукционный ток не возникает."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 183,
+      "title": "Электрический ток в металлах",
+      "video": "https://rutube.ru/video/699518f14142158a010df3a1a0a6eec4/?playlist=434141",
+      "tasks": [
+        {
+          "id": "183-1",
+          "number": "997",
+          "page": 108,
+          "text": "Выразите в амперах силу тока: 200 мА; 15 мкА; 8 кА.",
+          "source": "Перышкин, №997, с. 108",
+          "answer": "0,2 А; 1,5·10^-5 А; 8000 А."
+        },
+        {
+          "id": "183-2",
+          "number": "1000",
+          "page": 108,
+          "text": "Сила тока в проволоке равна 40 мкА. Какой электрический заряд проходит через поперечное сечение проволоки за 20 мин? Запишите ответ в кулонах, милликулонах, микрокулонах.",
+          "source": "Перышкин, №1000, с. 108",
+          "answer": "48.10? Кл."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 184,
+      "title": "Зависимость сопротивления металлов от температуры",
+      "video": "https://rutube.ru/video/46694b7d89ef5c5be63b9a3f4060ef90/?playlist=434141",
+      "tasks": [
+        {
+          "id": "184-1",
+          "number": "1042",
+          "page": 112,
+          "text": "Медный трамвайный провод имеет длину 3 км и площадь поперечного сечения 30 мм2. Чему равно сопротивление провода?",
+          "source": "Перышкин, №1042, с. 112",
+          "answer": "1,7 Ом."
+        },
+        {
+          "id": "184-2",
+          "number": "1047",
+          "page": 113,
+          "text": "Удельное сопротивление никелина 0,45 мкОм·м. Объясните, что это значит.",
+          "source": "Перышкин, №1047, с. 113",
+          "answer": "Это значит, что проводник из никелина длиной 1 м и площадью поперечного сечения 1 м² имеет сопротивление 0,45 мкОм."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 185,
+      "title": "Задачи на электрический ток в металлах",
+      "video": "https://rutube.ru/video/f7590da94722f3a26fa91dc6272f4f91/?playlist=434141",
+      "tasks": [
+        {
+          "id": "185-1",
+          "number": "1001",
+          "page": 108,
+          "text": "Какой заряд пройдет через поперечное сечение электрической цепи водонагревателя в течение 3 мин работы при силе тока 5 А?",
+          "source": "Перышкин, №1001, с. 108",
+          "answer": "900 Кл."
+        },
+        {
+          "id": "185-2",
+          "number": "1002",
+          "page": 108,
+          "text": "Сколько электронов проходит через поперечное сечение электрической цепи электроутюга за 1 мс работы при силе тока 3,2 А?",
+          "source": "Перышкин, №1002, с. 108",
+          "answer": "2.10! электронов."
+        },
+        {
+          "id": "185-3",
+          "number": "1003",
+          "page": 108,
+          "text": "Какой заряд проходит через поперечное сечение спирали электроплитки за 5 мин работы, если сила тока в цепи равна 1,2 А?",
+          "source": "Перышкин, №1003, с. 108",
+          "answer": "360 Кл."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 186,
+      "title": "Электрический ток в жидкостях. Закон Фарадея для электролиза",
+      "video": "https://rutube.ru/video/0ee60ee871aea417c189f32e6c4dee0f/?playlist=434141",
+      "tasks": [
+        {
+          "id": "186-1",
+          "number": "997",
+          "page": 108,
+          "text": "Выразите в амперах силу тока: 200 мА; 15 мкА; 8 кА.",
+          "source": "Перышкин, №997, с. 108",
+          "answer": "0,2 А; 1,5·10^-5 А; 8000 А."
+        },
+        {
+          "id": "186-2",
+          "number": "1000",
+          "page": 108,
+          "text": "Сила тока в проволоке равна 40 мкА. Какой электрический заряд проходит через поперечное сечение проволоки за 20 мин? Запишите ответ в кулонах, милликулонах, микрокулонах.",
+          "source": "Перышкин, №1000, с. 108",
+          "answer": "48.10? Кл."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 187,
+      "title": "Применения электролиза",
+      "video": "https://rutube.ru/video/f4777dbf6af4e9569e9741dd20af7f20/?playlist=434141",
+      "tasks": [
+        {
+          "id": "187-1",
+          "number": "1151",
+          "page": 126,
+          "text": "Почему проводочки из легкоплавких металлов применяют в качестве предохранителей для электрической цепи?",
+          "source": "Перышкин, №1151, с. 126",
+          "answer": "Они плавятся при чрезмерном токе и размыкают цепь, защищая приборы и проводку."
+        },
+        {
+          "id": "187-2",
+          "number": "1152",
+          "page": 126,
+          "text": "Можно ли вместо перегоревшего предохранителя вставить толстую проволоку?",
+          "source": "Перышкин, №1152, с. 126",
+          "answer": "Нет, толстая проволока может не расплавиться при опасном токе, поэтому защита не сработает."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 188,
+      "title": "Задачи на электролиз",
+      "video": "https://rutube.ru/video/ca9c412320604252121eb2e3df1979ec/?playlist=434141",
+      "tasks": [
+        {
+          "id": "188-1",
+          "number": "1142",
+          "page": 125,
+          "text": "При включенном освещении через провода и нить электролампы проходит ток одинаковой силы. Почему добела накаляется только нить лампы?",
+          "source": "Перышкин, №1142, с. 125",
+          "answer": "Нить лампы имеет гораздо большее сопротивление и сильно нагревается; провода имеют малое сопротивление."
+        },
+        {
+          "id": "188-2",
+          "number": "1143",
+          "page": 125,
+          "text": "Включенный в сеть утюг непрерывно выделяет теплоту. Почему его обмотка не перегорает?",
+          "source": "Перышкин, №1143, с. 125",
+          "answer": "Нагревательный элемент рассчитан на длительную работу и отдаёт тепло окружающим телам; температура не растёт безгранично."
+        },
+        {
+          "id": "188-3",
+          "number": "1146",
+          "page": 126,
+          "text": "При изменении напряжения меняется ли мощность, потребляемая прибором? Почему?",
+          "source": "Перышкин, №1146, с. 126",
+          "answer": "Да, мощность меняется, потому что она зависит от напряжения: при постоянном сопротивлении P = U²/R."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 189,
+      "title": "Подготовка к зачётной КР - 1",
+      "video": "https://rutube.ru/video/04982d3a2d6dc5379f4dabe104ea68db/?playlist=434141",
+      "tasks": [
+        {
+          "id": "189-1",
+          "number": "1151",
+          "page": 126,
+          "text": "Почему проводочки из легкоплавких металлов применяют в качестве предохранителей для электрической цепи?",
+          "source": "Перышкин, №1151, с. 126",
+          "answer": "Они плавятся при чрезмерном токе и размыкают цепь, защищая приборы и проводку."
+        },
+        {
+          "id": "189-2",
+          "number": "1152",
+          "page": 126,
+          "text": "Можно ли вместо перегоревшего предохранителя вставить толстую проволоку?",
+          "source": "Перышкин, №1152, с. 126",
+          "answer": "Нет, толстая проволока может не расплавиться при опасном токе, поэтому защита не сработает."
+        },
+        {
+          "id": "189-3",
+          "number": "1142",
+          "page": 125,
+          "text": "При включенном освещении через провода и нить электролампы проходит ток одинаковой силы. Почему добела накаляется только нить лампы?",
+          "source": "Перышкин, №1142, с. 125",
+          "answer": "Нить лампы имеет гораздо большее сопротивление и сильно нагревается; провода имеют малое сопротивление."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 190,
+      "title": "Подготовка к зачётной КР - 2",
+      "video": "https://rutube.ru/video/c8f9cac0f2d992016496149fd2b5c0b6/?playlist=434141",
+      "tasks": [
+        {
+          "id": "190-1",
+          "number": "1143",
+          "page": 125,
+          "text": "Включенный в сеть утюг непрерывно выделяет теплоту. Почему его обмотка не перегорает?",
+          "source": "Перышкин, №1143, с. 125",
+          "answer": "Нагревательный элемент рассчитан на длительную работу и отдаёт тепло окружающим телам; температура не растёт безгранично."
+        },
+        {
+          "id": "190-2",
+          "number": "1146",
+          "page": 126,
+          "text": "При изменении напряжения меняется ли мощность, потребляемая прибором? Почему?",
+          "source": "Перышкин, №1146, с. 126",
+          "answer": "Да, мощность меняется, потому что она зависит от напряжения: при постоянном сопротивлении P = U²/R."
+        },
+        {
+          "id": "190-3",
+          "number": "1151",
+          "page": 126,
+          "text": "Почему проводочки из легкоплавких металлов применяют в качестве предохранителей для электрической цепи?",
+          "source": "Перышкин, №1151, с. 126",
+          "answer": "Они плавятся при чрезмерном токе и размыкают цепь, защищая приборы и проводку."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 191,
+      "title": "Экспериментальное определение ТКС металлов",
+      "video": "https://rutube.ru/video/aab4f81b7c50adedf6bc821e9aa830b8/?playlist=434141",
+      "tasks": [
+        {
+          "id": "191-1",
+          "number": "1151",
+          "page": 126,
+          "text": "Почему проводочки из легкоплавких металлов применяют в качестве предохранителей для электрической цепи?",
+          "source": "Перышкин, №1151, с. 126",
+          "answer": "Они плавятся при чрезмерном токе и размыкают цепь, защищая приборы и проводку."
+        },
+        {
+          "id": "191-2",
+          "number": "1152",
+          "page": 126,
+          "text": "Можно ли вместо перегоревшего предохранителя вставить толстую проволоку?",
+          "source": "Перышкин, №1152, с. 126",
+          "answer": "Нет, толстая проволока может не расплавиться при опасном токе, поэтому защита не сработает."
+        },
+        {
+          "id": "191-3",
+          "number": "1142",
+          "page": 125,
+          "text": "При включенном освещении через провода и нить электролампы проходит ток одинаковой силы. Почему добела накаляется только нить лампы?",
+          "source": "Перышкин, №1142, с. 125",
+          "answer": "Нить лампы имеет гораздо большее сопротивление и сильно нагревается; провода имеют малое сопротивление."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 192,
+      "title": "Электрический ток в газах",
+      "video": "https://rutube.ru/video/c07c06838674f18ce993b6f21c42b48a/?playlist=434141",
+      "tasks": [
+        {
+          "id": "192-1",
+          "number": "1001",
+          "page": 108,
+          "text": "Какой заряд пройдет через поперечное сечение электрической цепи водонагревателя в течение 3 мин работы при силе тока 5 А?",
+          "source": "Перышкин, №1001, с. 108",
+          "answer": "900 Кл."
+        },
+        {
+          "id": "192-2",
+          "number": "1002",
+          "page": 108,
+          "text": "Сколько электронов проходит через поперечное сечение электрической цепи электроутюга за 1 мс работы при силе тока 3,2 А?",
+          "source": "Перышкин, №1002, с. 108",
+          "answer": "2.10! электронов."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 193,
+      "title": "Виды самостоятельного газового разряда",
+      "video": "https://rutube.ru/video/0125221945d36d957c4a251d501910ac/?playlist=434141",
+      "tasks": [
+        {
+          "id": "193-1",
+          "number": "1142",
+          "page": 125,
+          "text": "При включенном освещении через провода и нить электролампы проходит ток одинаковой силы. Почему добела накаляется только нить лампы?",
+          "source": "Перышкин, №1142, с. 125",
+          "answer": "Нить лампы имеет гораздо большее сопротивление и сильно нагревается; провода имеют малое сопротивление."
+        },
+        {
+          "id": "193-2",
+          "number": "1143",
+          "page": 125,
+          "text": "Включенный в сеть утюг непрерывно выделяет теплоту. Почему его обмотка не перегорает?",
+          "source": "Перышкин, №1143, с. 125",
+          "answer": "Нагревательный элемент рассчитан на длительную работу и отдаёт тепло окружающим телам; температура не растёт безгранично."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 194,
+      "title": "Электрический ток в полупроводниках",
+      "video": "https://rutube.ru/video/cbac8e1ff598d86f07b5e76b5483e139/?playlist=434141",
+      "tasks": [
+        {
+          "id": "194-1",
+          "number": "1003",
+          "page": 108,
+          "text": "Какой заряд проходит через поперечное сечение спирали электроплитки за 5 мин работы, если сила тока в цепи равна 1,2 А?",
+          "source": "Перышкин, №1003, с. 108",
+          "answer": "360 Кл."
+        },
+        {
+          "id": "194-2",
+          "number": "997",
+          "page": 108,
+          "text": "Выразите в амперах силу тока: 200 мА; 15 мкА; 8 кА.",
+          "source": "Перышкин, №997, с. 108",
+          "answer": "0,2 А; 1,5·10^-5 А; 8000 А."
+        }
+      ],
+      "module": {
+        "id": "magnetism",
+        "title": "Магнитные явления и электромагнетизм",
+        "short": "Магнетизм"
+      }
+    },
+    {
+      "id": 195,
+      "title": "Свет. Источники света. Распространение света",
+      "video": "https://rutube.ru/video/d4896deec94fa5b1e0a8362bb3981475/?playlist=434141",
+      "tasks": [
+        {
+          "id": "195-1",
+          "number": "1290",
+          "page": 141,
+          "text": "Почему обычное гладкое стекло прозрачно, а потертое наждаком - нет?",
+          "source": "Перышкин, №1290, с. 141",
+          "answer": "Потёртое стекло рассеивает свет из-за неровностей поверхности, поэтому становится непрозрачным."
+        },
+        {
+          "id": "195-2",
+          "number": "1291",
+          "page": 141,
+          "text": "Какая бумага - глянцевая или матовая - комфортнее для чтения? Объясните почему.",
+          "source": "Перышкин, №1291, с. 141",
+          "answer": "Матовая бумага комфортнее: она рассеивает свет и меньше бликует."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 196,
+      "title": "Следствия из закона прямолинейного распространения света",
+      "video": "https://rutube.ru/video/19b54492607354a972b0e05eeb51a3c8/?playlist=434141",
+      "tasks": [
+        {
+          "id": "196-1",
+          "number": "1292",
+          "page": 141,
+          "text": "Если смотреть днем с улицы в стеклянное окно комнаты, почти не видно, что внутри, но из комнаты хорошо видно улицу. Почему?",
+          "source": "Перышкин, №1292, с. 141",
+          "answer": "Снаружи сильное отражение света от стекла мешает видеть комнату; из более тёмной комнаты улицу видно лучше."
+        },
+        {
+          "id": "196-2",
+          "number": "1293",
+          "page": 141,
+          "text": "Лица дамы за густой вуалью не видно, а сама дама все предметы через вуаль видит хорошо. Почему?",
+          "source": "Перышкин, №1293, с. 141",
+          "answer": "Снаружи отражённый и рассеянный свет скрывает лицо, а изнутри через отверстия вуали свет от предметов проходит к глазам."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 197,
+      "title": "Задачи на закон прямолинейного распространения света",
+      "video": "https://rutube.ru/video/0a641b1f65c1ef2d4578a41c11f03b5c/?playlist=434141",
+      "tasks": [
+        {
+          "id": "197-1",
+          "number": "1290",
+          "page": 141,
+          "text": "Почему обычное гладкое стекло прозрачно, а потертое наждаком - нет?",
+          "source": "Перышкин, №1290, с. 141",
+          "answer": "Потёртое стекло рассеивает свет из-за неровностей поверхности, поэтому становится непрозрачным."
+        },
+        {
+          "id": "197-2",
+          "number": "1291",
+          "page": 141,
+          "text": "Какая бумага - глянцевая или матовая - комфортнее для чтения? Объясните почему.",
+          "source": "Перышкин, №1291, с. 141",
+          "answer": "Матовая бумага комфортнее: она рассеивает свет и меньше бликует."
+        },
+        {
+          "id": "197-3",
+          "number": "1292",
+          "page": 141,
+          "text": "Если смотреть днем с улицы в стеклянное окно комнаты, почти не видно, что внутри, но из комнаты хорошо видно улицу. Почему?",
+          "source": "Перышкин, №1292, с. 141",
+          "answer": "Снаружи сильное отражение света от стекла мешает видеть комнату; из более тёмной комнаты улицу видно лучше."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 198,
+      "title": "Отражение света. Законы отражения",
+      "video": "https://rutube.ru/video/1f8c41074bb5622078235bcadaec7f24/?playlist=434141",
+      "tasks": [
+        {
+          "id": "198-1",
+          "number": "1293",
+          "page": 141,
+          "text": "Лица дамы за густой вуалью не видно, а сама дама все предметы через вуаль видит хорошо. Почему?",
+          "source": "Перышкин, №1293, с. 141",
+          "answer": "Снаружи отражённый и рассеянный свет скрывает лицо, а изнутри через отверстия вуали свет от предметов проходит к глазам."
+        },
+        {
+          "id": "198-2",
+          "number": "1290",
+          "page": 141,
+          "text": "Почему обычное гладкое стекло прозрачно, а потертое наждаком - нет?",
+          "source": "Перышкин, №1290, с. 141",
+          "answer": "Потёртое стекло рассеивает свет из-за неровностей поверхности, поэтому становится непрозрачным."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 199,
+      "title": "Задачи на законы отражения",
+      "video": "https://rutube.ru/video/7cd9e02622d5a30ca3a306a17c90c223/?playlist=434141",
+      "tasks": [
+        {
+          "id": "199-1",
+          "number": "1297",
+          "page": 142,
+          "text": "Угол падения луча света 60°. Каков угол между падающим и отраженным лучами? Угол падения стал 80°. Каков теперь угол между падающим и отраженным лучами?",
+          "source": "Перышкин, №1297, с. 142",
+          "answer": "120°; 160°."
+        },
+        {
+          "id": "199-2",
+          "number": "1315",
+          "page": 144,
+          "text": "Какими делают боковые зеркала в автомобиле: выпуклыми или вогнутыми? Почему?",
+          "source": "Перышкин, №1315, с. 144",
+          "answer": "Выпуклыми: они дают больший обзор, хотя изображение получается уменьшенным."
+        },
+        {
+          "id": "199-3",
+          "number": "1295",
+          "page": 141,
+          "text": "Как отразится луч, падающий перпендикулярно зеркалу?",
+          "source": "Перышкин, №1295, с. 141",
+          "answer": "Луч отразится обратно по той же прямой."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 200,
+      "title": "Построение изображения в плоском зеркале",
+      "video": "https://rutube.ru/video/61a8055472347bb651eb8fb0bd7e97bf/?playlist=434141",
+      "tasks": [
+        {
+          "id": "200-1",
+          "number": "1296",
+          "page": 141,
+          "text": "Каков должен быть угол падения, чтобы отраженный луч составлял прямой угол с падающим лучом?",
+          "source": "Перышкин, №1296, с. 141",
+          "answer": "45°."
+        },
+        {
+          "id": "200-2",
+          "number": "1297",
+          "page": 142,
+          "text": "Угол падения луча света 60°. Каков угол между падающим и отраженным лучами? Угол падения стал 80°. Каков теперь угол между падающим и отраженным лучами?",
+          "source": "Перышкин, №1297, с. 142",
+          "answer": "120°; 160°."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 201,
+      "title": "Задачи на построение изображения в плоском зеркале",
+      "video": "https://rutube.ru/video/b40a06afb927549a49a530ff40312f33/?playlist=434141",
+      "tasks": [
+        {
+          "id": "201-1",
+          "number": "1315",
+          "page": 144,
+          "text": "Какими делают боковые зеркала в автомобиле: выпуклыми или вогнутыми? Почему?",
+          "source": "Перышкин, №1315, с. 144",
+          "answer": "Выпуклыми: они дают больший обзор, хотя изображение получается уменьшенным."
+        },
+        {
+          "id": "201-2",
+          "number": "1295",
+          "page": 141,
+          "text": "Как отразится луч, падающий перпендикулярно зеркалу?",
+          "source": "Перышкин, №1295, с. 141",
+          "answer": "Луч отразится обратно по той же прямой."
+        },
+        {
+          "id": "201-3",
+          "number": "1296",
+          "page": 141,
+          "text": "Каков должен быть угол падения, чтобы отраженный луч составлял прямой угол с падающим лучом?",
+          "source": "Перышкин, №1296, с. 141",
+          "answer": "45°."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 202,
+      "title": "Преломление света. Законы преломления",
+      "video": "https://rutube.ru/video/d7c9e0c16bc975d4482bcceaf04c6467/?playlist=434141",
+      "tasks": [
+        {
+          "id": "202-1",
+          "number": "1332",
+          "page": 146,
+          "text": "Показатель преломления воды 1,3, скипидара 1,51. Найдите показатель преломления скипидара относительно воды.",
+          "source": "Перышкин, №1332, с. 146",
+          "answer": "≈ 1,16."
+        },
+        {
+          "id": "202-2",
+          "number": "1334",
+          "page": 146,
+          "text": "Определите скорость света в алмазе, показатель преломления которого 2,4.",
+          "source": "Перышкин, №1334, с. 146",
+          "answer": "1,25. 10'° см/с."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 203,
+      "title": "Задачи на законы преломления - 1",
+      "video": "https://rutube.ru/video/83c2d29f2a376a679eb96ae6d5e27eb0/?playlist=434141",
+      "tasks": [
+        {
+          "id": "203-1",
+          "number": "1336",
+          "page": 146,
+          "text": "Найдите предельный угол полного внутреннего отражения для каменной соли, показатель преломления которой 1,54.",
+          "source": "Перышкин, №1336, с. 146",
+          "answer": "40,5°."
+        },
+        {
+          "id": "203-2",
+          "number": "1346",
+          "page": 148,
+          "text": "Луч света падает на поверхность воды из воздуха. Угол преломления луча в воде равен 30°. Каков угол падения?",
+          "source": "Перышкин, №1346, с. 148",
+          "answer": "40,5°."
+        },
+        {
+          "id": "203-3",
+          "number": "1332",
+          "page": 146,
+          "text": "Показатель преломления воды 1,3, скипидара 1,51. Найдите показатель преломления скипидара относительно воды.",
+          "source": "Перышкин, №1332, с. 146",
+          "answer": "≈ 1,16."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 204,
+      "title": "Задачи на законы преломления - 2",
+      "video": "https://rutube.ru/video/7cd96fd4ae9475e1a99df6b8d50b23d2/?playlist=434141",
+      "tasks": [
+        {
+          "id": "204-1",
+          "number": "1334",
+          "page": 146,
+          "text": "Определите скорость света в алмазе, показатель преломления которого 2,4.",
+          "source": "Перышкин, №1334, с. 146",
+          "answer": "1,25. 10'° см/с."
+        },
+        {
+          "id": "204-2",
+          "number": "1336",
+          "page": 146,
+          "text": "Найдите предельный угол полного внутреннего отражения для каменной соли, показатель преломления которой 1,54.",
+          "source": "Перышкин, №1336, с. 146",
+          "answer": "40,5°."
+        },
+        {
+          "id": "204-3",
+          "number": "1346",
+          "page": 148,
+          "text": "Луч света падает на поверхность воды из воздуха. Угол преломления луча в воде равен 30°. Каков угол падения?",
+          "source": "Перышкин, №1346, с. 148",
+          "answer": "40,5°."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 205,
+      "title": "Прохождение света через плоскопараллельную пластинку и призму",
+      "video": "https://rutube.ru/video/181fe84ed234e86d3d2076293943289f/?playlist=434141",
+      "tasks": [
+        {
+          "id": "205-1",
+          "number": "1332",
+          "page": 146,
+          "text": "Показатель преломления воды 1,3, скипидара 1,51. Найдите показатель преломления скипидара относительно воды.",
+          "source": "Перышкин, №1332, с. 146",
+          "answer": "≈ 1,16."
+        },
+        {
+          "id": "205-2",
+          "number": "1334",
+          "page": 146,
+          "text": "Определите скорость света в алмазе, показатель преломления которого 2,4.",
+          "source": "Перышкин, №1334, с. 146",
+          "answer": "1,25. 10'° см/с."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 206,
+      "title": "Полное отражение. Предельный угол полного отражения",
+      "video": "https://rutube.ru/video/0a0e1a8273b25ab388a7975f58c6c900/?playlist=434141",
+      "tasks": [
+        {
+          "id": "206-1",
+          "number": "1336",
+          "page": 146,
+          "text": "Найдите предельный угол полного внутреннего отражения для каменной соли, показатель преломления которой 1,54.",
+          "source": "Перышкин, №1336, с. 146",
+          "answer": "40,5°."
+        },
+        {
+          "id": "206-2",
+          "number": "1346",
+          "page": 148,
+          "text": "Луч света падает на поверхность воды из воздуха. Угол преломления луча в воде равен 30°. Каков угол падения?",
+          "source": "Перышкин, №1346, с. 148",
+          "answer": "40,5°."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 207,
+      "title": "Определение показателя преломления материала плоскопараллельной пластинки",
+      "video": "https://rutube.ru/video/c732d391637fd4e681a447619b892001/?playlist=434141",
+      "tasks": [
+        {
+          "id": "207-1",
+          "number": "1332",
+          "page": 146,
+          "text": "Показатель преломления воды 1,3, скипидара 1,51. Найдите показатель преломления скипидара относительно воды.",
+          "source": "Перышкин, №1332, с. 146",
+          "answer": "≈ 1,16."
+        },
+        {
+          "id": "207-2",
+          "number": "1334",
+          "page": 146,
+          "text": "Определите скорость света в алмазе, показатель преломления которого 2,4.",
+          "source": "Перышкин, №1334, с. 146",
+          "answer": "1,25. 10'° см/с."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 208,
+      "title": "Подготовка к КР по распространению, отражению и преломлению света",
+      "video": "https://rutube.ru/video/9a1f48fcb9777c46cf51c9a848b4b043/?playlist=434141",
+      "tasks": [
+        {
+          "id": "208-1",
+          "number": "1336",
+          "page": 146,
+          "text": "Найдите предельный угол полного внутреннего отражения для каменной соли, показатель преломления которой 1,54.",
+          "source": "Перышкин, №1336, с. 146",
+          "answer": "40,5°."
+        },
+        {
+          "id": "208-2",
+          "number": "1346",
+          "page": 148,
+          "text": "Луч света падает на поверхность воды из воздуха. Угол преломления луча в воде равен 30°. Каков угол падения?",
+          "source": "Перышкин, №1346, с. 148",
+          "answer": "40,5°."
+        },
+        {
+          "id": "208-3",
+          "number": "1332",
+          "page": 146,
+          "text": "Показатель преломления воды 1,3, скипидара 1,51. Найдите показатель преломления скипидара относительно воды.",
+          "source": "Перышкин, №1332, с. 146",
+          "answer": "≈ 1,16."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 209,
+      "title": "Сферические линзы. Основные определения",
+      "video": "https://rutube.ru/video/8f3fa23894bca90576755b66605bf221/?playlist=434141",
+      "tasks": [
+        {
+          "id": "209-1",
+          "number": "1350",
+          "page": 148,
+          "text": "Фокусное расстояние рассеивающей линзы равно 12,5 см. Определите оптическую силу линзы.",
+          "source": "Перышкин, №1350, с. 148",
+          "answer": "—8 дптр."
+        },
+        {
+          "id": "209-2",
+          "number": "1352",
+          "page": 148,
+          "text": "Чему равно фокусное расстояние линзы, если ее оптическая сила равна 0,4 дптр?",
+          "source": "Перышкин, №1352, с. 148",
+          "answer": "2,5 м."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 210,
+      "title": "Построение изображений с помощью линз",
+      "video": "https://rutube.ru/video/371296384462546b8e57ebb4f921ef1e/?playlist=434141",
+      "tasks": [
+        {
+          "id": "210-1",
+          "number": "1353",
+          "page": 148,
+          "text": "Фокусное расстояние объектива фотоаппарата равно 60 мм. Какова оптическая сила объектива?",
+          "source": "Перышкин, №1353, с. 148",
+          "answer": "16,7 дптр."
+        },
+        {
+          "id": "210-2",
+          "number": "1354",
+          "page": 148,
+          "text": "Есть две линзы: первая с фокусным расстоянием 5 см, вторая с фокусным расстоянием 20 см. Какая из линз сильнее преломляет?",
+          "source": "Перышкин, №1354, с. 148",
+          "answer": "Первая."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 211,
+      "title": "Задачи на построение изображений с помощью линз",
+      "video": "https://rutube.ru/video/23afd36a6bb97427339789225933e022/?playlist=434141",
+      "tasks": [
+        {
+          "id": "211-1",
+          "number": "1398",
+          "page": 154,
+          "text": "Какое увеличение дает лупа в 10 диоптрий?",
+          "source": "Перышкин, №1398, с. 154",
+          "answer": "2,5 раза."
+        },
+        {
+          "id": "211-2",
+          "number": "1350",
+          "page": 148,
+          "text": "Фокусное расстояние рассеивающей линзы равно 12,5 см. Определите оптическую силу линзы.",
+          "source": "Перышкин, №1350, с. 148",
+          "answer": "—8 дптр."
+        },
+        {
+          "id": "211-3",
+          "number": "1352",
+          "page": 148,
+          "text": "Чему равно фокусное расстояние линзы, если ее оптическая сила равна 0,4 дптр?",
+          "source": "Перышкин, №1352, с. 148",
+          "answer": "2,5 м."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 212,
+      "title": "Формула тонкой линзы",
+      "video": "https://rutube.ru/video/19e547a1eaffb578b1f0a365fdbdf9bf/?playlist=434141",
+      "tasks": [
+        {
+          "id": "212-1",
+          "number": "1353",
+          "page": 148,
+          "text": "Фокусное расстояние объектива фотоаппарата равно 60 мм. Какова оптическая сила объектива?",
+          "source": "Перышкин, №1353, с. 148",
+          "answer": "16,7 дптр."
+        },
+        {
+          "id": "212-2",
+          "number": "1354",
+          "page": 148,
+          "text": "Есть две линзы: первая с фокусным расстоянием 5 см, вторая с фокусным расстоянием 20 см. Какая из линз сильнее преломляет?",
+          "source": "Перышкин, №1354, с. 148",
+          "answer": "Первая."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 213,
+      "title": "Линейное увеличение линзы",
+      "video": "https://rutube.ru/video/d292a8a12ce9afee526de49b95edbae6/?playlist=434141",
+      "tasks": [
+        {
+          "id": "213-1",
+          "number": "1398",
+          "page": 154,
+          "text": "Какое увеличение дает лупа в 10 диоптрий?",
+          "source": "Перышкин, №1398, с. 154",
+          "answer": "2,5 раза."
+        },
+        {
+          "id": "213-2",
+          "number": "1350",
+          "page": 148,
+          "text": "Фокусное расстояние рассеивающей линзы равно 12,5 см. Определите оптическую силу линзы.",
+          "source": "Перышкин, №1350, с. 148",
+          "answer": "—8 дптр."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 214,
+      "title": "Задачи на формулу тонкой линзы - 1",
+      "video": "https://rutube.ru/video/a61eeaa77feb54fcb3da68d9b20e1a0a/?playlist=434141",
+      "tasks": [
+        {
+          "id": "214-1",
+          "number": "1352",
+          "page": 148,
+          "text": "Чему равно фокусное расстояние линзы, если ее оптическая сила равна 0,4 дптр?",
+          "source": "Перышкин, №1352, с. 148",
+          "answer": "2,5 м."
+        },
+        {
+          "id": "214-2",
+          "number": "1353",
+          "page": 148,
+          "text": "Фокусное расстояние объектива фотоаппарата равно 60 мм. Какова оптическая сила объектива?",
+          "source": "Перышкин, №1353, с. 148",
+          "answer": "16,7 дптр."
+        },
+        {
+          "id": "214-3",
+          "number": "1354",
+          "page": 148,
+          "text": "Есть две линзы: первая с фокусным расстоянием 5 см, вторая с фокусным расстоянием 20 см. Какая из линз сильнее преломляет?",
+          "source": "Перышкин, №1354, с. 148",
+          "answer": "Первая."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 215,
+      "title": "Глаз. Зрение. Восприятие цветов",
+      "video": "https://rutube.ru/video/eaa5fc4334c510aefa9f3e7e1bd9382b/?playlist=434141",
+      "tasks": [
+        {
+          "id": "215-1",
+          "number": "1291",
+          "page": 141,
+          "text": "Какая бумага - глянцевая или матовая - комфортнее для чтения? Объясните почему.",
+          "source": "Перышкин, №1291, с. 141",
+          "answer": "Матовая бумага комфортнее: она рассеивает свет и меньше бликует."
+        },
+        {
+          "id": "215-2",
+          "number": "1292",
+          "page": 141,
+          "text": "Если смотреть днем с улицы в стеклянное окно комнаты, почти не видно, что внутри, но из комнаты хорошо видно улицу. Почему?",
+          "source": "Перышкин, №1292, с. 141",
+          "answer": "Снаружи сильное отражение света от стекла мешает видеть комнату; из более тёмной комнаты улицу видно лучше."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 216,
+      "title": "Восприятие цветов (продолжение)",
+      "video": "https://rutube.ru/video/f227328e2629aa75f877f6d4347f23bb/?playlist=434141",
+      "tasks": [
+        {
+          "id": "216-1",
+          "number": "1293",
+          "page": 141,
+          "text": "Лица дамы за густой вуалью не видно, а сама дама все предметы через вуаль видит хорошо. Почему?",
+          "source": "Перышкин, №1293, с. 141",
+          "answer": "Снаружи отражённый и рассеянный свет скрывает лицо, а изнутри через отверстия вуали свет от предметов проходит к глазам."
+        },
+        {
+          "id": "216-2",
+          "number": "1290",
+          "page": 141,
+          "text": "Почему обычное гладкое стекло прозрачно, а потертое наждаком - нет?",
+          "source": "Перышкин, №1290, с. 141",
+          "answer": "Потёртое стекло рассеивает свет из-за неровностей поверхности, поэтому становится непрозрачным."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 217,
+      "title": "Задачи на формулу тонкой линзы - 2",
+      "video": "https://rutube.ru/video/5a3204bab8b40068cfb3591aa206f086/?playlist=434141",
+      "tasks": [
+        {
+          "id": "217-1",
+          "number": "1352",
+          "page": 148,
+          "text": "Чему равно фокусное расстояние линзы, если ее оптическая сила равна 0,4 дптр?",
+          "source": "Перышкин, №1352, с. 148",
+          "answer": "2,5 м."
+        },
+        {
+          "id": "217-2",
+          "number": "1353",
+          "page": 148,
+          "text": "Фокусное расстояние объектива фотоаппарата равно 60 мм. Какова оптическая сила объектива?",
+          "source": "Перышкин, №1353, с. 148",
+          "answer": "16,7 дптр."
+        },
+        {
+          "id": "217-3",
+          "number": "1354",
+          "page": 148,
+          "text": "Есть две линзы: первая с фокусным расстоянием 5 см, вторая с фокусным расстоянием 20 см. Какая из линз сильнее преломляет?",
+          "source": "Перышкин, №1354, с. 148",
+          "answer": "Первая."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 218,
+      "title": "Экспериментальное определение фокусного расстояния собирающей линзы",
+      "video": "https://rutube.ru/video/36a70e0fa5a8b3a8deaf5a0aff4d434c/?playlist=434141",
+      "tasks": [
+        {
+          "id": "218-1",
+          "number": "1398",
+          "page": 154,
+          "text": "Какое увеличение дает лупа в 10 диоптрий?",
+          "source": "Перышкин, №1398, с. 154",
+          "answer": "2,5 раза."
+        },
+        {
+          "id": "218-2",
+          "number": "1350",
+          "page": 148,
+          "text": "Фокусное расстояние рассеивающей линзы равно 12,5 см. Определите оптическую силу линзы.",
+          "source": "Перышкин, №1350, с. 148",
+          "answer": "—8 дптр."
+        },
+        {
+          "id": "218-3",
+          "number": "1352",
+          "page": 148,
+          "text": "Чему равно фокусное расстояние линзы, если ее оптическая сила равна 0,4 дптр?",
+          "source": "Перышкин, №1352, с. 148",
+          "answer": "2,5 м."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 219,
+      "title": "Дисперсия света",
+      "video": "https://rutube.ru/video/663b242e10cfebdc1edac71e1b93ebc2/?playlist=434141",
+      "tasks": [
+        {
+          "id": "219-1",
+          "number": "1291",
+          "page": 141,
+          "text": "Какая бумага - глянцевая или матовая - комфортнее для чтения? Объясните почему.",
+          "source": "Перышкин, №1291, с. 141",
+          "answer": "Матовая бумага комфортнее: она рассеивает свет и меньше бликует."
+        },
+        {
+          "id": "219-2",
+          "number": "1292",
+          "page": 141,
+          "text": "Если смотреть днем с улицы в стеклянное окно комнаты, почти не видно, что внутри, но из комнаты хорошо видно улицу. Почему?",
+          "source": "Перышкин, №1292, с. 141",
+          "answer": "Снаружи сильное отражение света от стекла мешает видеть комнату; из более тёмной комнаты улицу видно лучше."
+        }
+      ],
+      "module": {
+        "id": "optics",
+        "title": "Световые явления и линзы",
+        "short": "Оптика"
+      }
+    },
+    {
+      "id": 220,
+      "title": "Строение ядра. Ядерная энергия",
+      "video": "https://rutube.ru/video/aba13b6dae13234ed9baa8f17e4292b6/?playlist=434141",
+      "tasks": [
+        {
+          "id": "220-1",
+          "number": "1849",
+          "page": 219,
+          "text": "Каково массовое число ядра атома азота?",
+          "source": "Перышкин, №1849, с. 219",
+          "answer": "14; 14 а.е.м."
+        },
+        {
+          "id": "220-2",
+          "number": "1851",
+          "page": 219,
+          "text": "Определите число электронов в атоме брома.",
+          "source": "Перышкин, №1851, с. 219",
+          "answer": "35; 35е."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    },
+    {
+      "id": 221,
+      "title": "Задачи на строение ядра и вычисление ядерной энергии",
+      "video": "https://rutube.ru/video/f415710434d6b56be4cca087fbbe81c0/?playlist=434141",
+      "tasks": [
+        {
+          "id": "221-1",
+          "number": "1855",
+          "page": 220,
+          "text": "Для нейтрального атома фтора определите число нуклонов, протонов, нейтронов и электронов.",
+          "source": "Перышкин, №1855, с. 220",
+          "answer": "19; 9; 10; 9."
+        },
+        {
+          "id": "221-2",
+          "number": "1862",
+          "page": 220,
+          "text": "Запишите реакцию радиоактивного распада натрия, в результате которого натрий превращается в магний.",
+          "source": "Перышкин, №1862, с. 220",
+          "answer": "Бета-распад: Na → Mg + e⁻ + антинейтрино; массовое число сохраняется, зарядовое число увеличивается на 1."
+        },
+        {
+          "id": "221-3",
+          "number": "1864",
+          "page": 220,
+          "text": "Ядро атома криптона шесть раз испытало радиоактивный бета-распад. Какое ядро получилось в результате? Запишите реакции.",
+          "source": "Перышкин, №1864, с. 220",
+          "answer": "После шести β-распадов зарядовое число увеличится на 6: из криптона получится молибден."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    },
+    {
+      "id": 222,
+      "title": "Открытие радиоактивности. Радиоактивное излучение и его свойства",
+      "video": "https://rutube.ru/video/59a0d7cc211d32f2a2b3314cdb59d6ab/?playlist=434141",
+      "tasks": [
+        {
+          "id": "222-1",
+          "number": "1866",
+          "page": 221,
+          "text": "Как меняется массовое число элемента при испускании ядром гамма-кванта? Изменяются ли масса ядра и порядковый номер элемента?",
+          "source": "Перышкин, №1866, с. 221",
+          "answer": "Массовое число и порядковый номер не изменяются; энергия ядра уменьшается."
+        },
+        {
+          "id": "222-2",
+          "number": "1870",
+          "page": 221,
+          "text": "Масса атома бора равна 11,009305 а.е.м., масса атома водорода 1,007825 а.е.м., масса нейтрона 1,008665 а.е.м. Найдите дефект массы и энергию связи ядра бора.",
+          "source": "Перышкин, №1870, с. 221",
+          "answer": "Ответ из задачника: дефект массы и энергия связи находятся по формуле Δm = ZmH + Nmn − mатома; E = Δmc²."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    },
+    {
+      "id": 223,
+      "title": "Альфа- и бета-распад. Правила Содди.",
+      "video": "https://rutube.ru/video/d41df26b45ec3797bdff1cee6f3731c1/?playlist=434141",
+      "tasks": [
+        {
+          "id": "223-1",
+          "number": "1849",
+          "page": 219,
+          "text": "Каково массовое число ядра атома азота?",
+          "source": "Перышкин, №1849, с. 219",
+          "answer": "14; 14 а.е.м."
+        },
+        {
+          "id": "223-2",
+          "number": "1851",
+          "page": 219,
+          "text": "Определите число электронов в атоме брома.",
+          "source": "Перышкин, №1851, с. 219",
+          "answer": "35; 35е."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    },
+    {
+      "id": 224,
+      "title": "Период полураспада. Активность радионуклидов",
+      "video": "https://rutube.ru/video/903e94daa94784175a01ce51f2ffd314/?playlist=434141",
+      "tasks": [
+        {
+          "id": "224-1",
+          "number": "1855",
+          "page": 220,
+          "text": "Для нейтрального атома фтора определите число нуклонов, протонов, нейтронов и электронов.",
+          "source": "Перышкин, №1855, с. 220",
+          "answer": "19; 9; 10; 9."
+        },
+        {
+          "id": "224-2",
+          "number": "1862",
+          "page": 220,
+          "text": "Запишите реакцию радиоактивного распада натрия, в результате которого натрий превращается в магний.",
+          "source": "Перышкин, №1862, с. 220",
+          "answer": "Бета-распад: Na → Mg + e⁻ + антинейтрино; массовое число сохраняется, зарядовое число увеличивается на 1."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    },
+    {
+      "id": 225,
+      "title": "Поглощенная и эквивалентная доза излучения. Счетчик Гейгера",
+      "video": "https://rutube.ru/video/37213b6fc3f6775b8708c078d9ea3a0b/?playlist=434141",
+      "tasks": [
+        {
+          "id": "225-1",
+          "number": "1864",
+          "page": 220,
+          "text": "Ядро атома криптона шесть раз испытало радиоактивный бета-распад. Какое ядро получилось в результате? Запишите реакции.",
+          "source": "Перышкин, №1864, с. 220",
+          "answer": "После шести β-распадов зарядовое число увеличится на 6: из криптона получится молибден."
+        },
+        {
+          "id": "225-2",
+          "number": "1866",
+          "page": 221,
+          "text": "Как меняется массовое число элемента при испускании ядром гамма-кванта? Изменяются ли масса ядра и порядковый номер элемента?",
+          "source": "Перышкин, №1866, с. 221",
+          "answer": "Массовое число и порядковый номер не изменяются; энергия ядра уменьшается."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    },
+    {
+      "id": 226,
+      "title": "Реакция деления ядер. Термоядерная реакция",
+      "video": "https://rutube.ru/video/e4ff40584213ed3da682ab83ae6b84e9/?playlist=434141",
+      "tasks": [
+        {
+          "id": "226-1",
+          "number": "1870",
+          "page": 221,
+          "text": "Масса атома бора равна 11,009305 а.е.м., масса атома водорода 1,007825 а.е.м., масса нейтрона 1,008665 а.е.м. Найдите дефект массы и энергию связи ядра бора.",
+          "source": "Перышкин, №1870, с. 221",
+          "answer": "Ответ из задачника: дефект массы и энергия связи находятся по формуле Δm = ZmH + Nmn − mатома; E = Δmc²."
+        },
+        {
+          "id": "226-2",
+          "number": "1849",
+          "page": 219,
+          "text": "Каково массовое число ядра атома азота?",
+          "source": "Перышкин, №1849, с. 219",
+          "answer": "14; 14 а.е.м."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    },
+    {
+      "id": 227,
+      "title": "Подготовка к КР по физике ядра",
+      "video": "https://rutube.ru/video/fcd05035c80f8a5c6e629cc81cc85b28/?playlist=434141",
+      "tasks": [
+        {
+          "id": "227-1",
+          "number": "1851",
+          "page": 219,
+          "text": "Определите число электронов в атоме брома.",
+          "source": "Перышкин, №1851, с. 219",
+          "answer": "35; 35е."
+        },
+        {
+          "id": "227-2",
+          "number": "1855",
+          "page": 220,
+          "text": "Для нейтрального атома фтора определите число нуклонов, протонов, нейтронов и электронов.",
+          "source": "Перышкин, №1855, с. 220",
+          "answer": "19; 9; 10; 9."
+        },
+        {
+          "id": "227-3",
+          "number": "1862",
+          "page": 220,
+          "text": "Запишите реакцию радиоактивного распада натрия, в результате которого натрий превращается в магний.",
+          "source": "Перышкин, №1862, с. 220",
+          "answer": "Бета-распад: Na → Mg + e⁻ + антинейтрино; массовое число сохраняется, зарядовое число увеличивается на 1."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    },
+    {
+      "id": 228,
+      "title": "ЛР Определение коэффициента ослабления гамма-излучения различными материалами",
+      "video": "https://rutube.ru/video/62b81de2a4b0fe116f26dd1b8869e47c/?playlist=434141",
+      "tasks": [
+        {
+          "id": "228-1",
+          "number": "1870",
+          "page": 221,
+          "text": "Масса атома бора равна 11,009305 а.е.м., масса атома водорода 1,007825 а.е.м., масса нейтрона 1,008665 а.е.м. Найдите дефект массы и энергию связи ядра бора.",
+          "source": "Перышкин, №1870, с. 221",
+          "answer": "Ответ из задачника: дефект массы и энергия связи находятся по формуле Δm = ZmH + Nmn − mатома; E = Δmc²."
+        },
+        {
+          "id": "228-2",
+          "number": "1849",
+          "page": 219,
+          "text": "Каково массовое число ядра атома азота?",
+          "source": "Перышкин, №1849, с. 219",
+          "answer": "14; 14 а.е.м."
+        }
+      ],
+      "module": {
+        "id": "nuclear",
+        "title": "Атомная и ядерная физика",
+        "short": "Ядерная физика"
+      }
+    }
+  ]
+}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('course-data').textContent);
+const LS_DONE = 'physics8_done_v1';
+const LS_NOTES = 'physics8_notes_v1';
+let done = new Set(JSON.parse(localStorage.getItem(LS_DONE) || '[]'));
+let notes = JSON.parse(localStorage.getItem(LS_NOTES) || '{}');
+let selectedModule = 'all';
+let selectedLessonId = DATA.lessons[0]?.id || null;
+let query = '';
+let statusFilter = 'all';
+
+const $ = (id) => document.getElementById(id);
+const allTasks = () => DATA.lessons.flatMap(l => l.tasks.map(t => ({...t, lessonId:l.id, lessonTitle:l.title, module:l.module})));
+
+function save(){
+  localStorage.setItem(LS_DONE, JSON.stringify([...done]));
+  localStorage.setItem(LS_NOTES, JSON.stringify(notes));
+}
+function toast(text){
+  const el = $('toast'); el.textContent = text; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 1500);
+}
+function taskDone(t){ return done.has(t.id); }
+function lessonDone(l){ return l.tasks.length > 0 && l.tasks.every(taskDone); }
+function moduleStats(moduleId){
+  const lessons = DATA.lessons.filter(l => l.module.id === moduleId);
+  const tasks = lessons.flatMap(l => l.tasks);
+  return {lessons: lessons.length, tasks: tasks.length, done: tasks.filter(taskDone).length};
+}
+function filteredLessons(){
+  const q = query.trim().toLowerCase();
+  return DATA.lessons.filter(l => {
+    if(selectedModule !== 'all' && l.module.id !== selectedModule) return false;
+    const matchesQuery = !q || String(l.id).includes(q) || l.title.toLowerCase().includes(q) || l.tasks.some(t => 
+      t.text.toLowerCase().includes(q) || String(t.number).toLowerCase().includes(q) || String(t.page).includes(q)
+    );
+    if(!matchesQuery) return false;
+    if(statusFilter === 'done') return l.tasks.some(taskDone);
+    if(statusFilter === 'todo') return l.tasks.some(t => !taskDone(t));
+    return true;
+  });
+}
+function currentLesson(){
+  const list = filteredLessons();
+  return list.find(l => l.id === selectedLessonId) || list[0] || DATA.lessons[0];
+}
+function renderStats(){
+  const tasks = allTasks();
+  const doneCount = tasks.filter(t => done.has(t.id)).length;
+  $('statLessons').textContent = DATA.lessons.length;
+  $('statTasks').textContent = tasks.length;
+  $('statDone').textContent = doneCount;
+  $('heroProgress').style.width = tasks.length ? Math.round(doneCount/tasks.length*100)+'%' : '0%';
+}
+function renderFilters(){
+  const select = $('moduleFilter');
+  select.innerHTML = '<option value="all">Все темы</option>' + DATA.modules.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
+  select.value = selectedModule;
+}
+function renderModuleCards(){
+  $('moduleCards').innerHTML = DATA.modules.map(m => {
+    const s = moduleStats(m.id);
+    const pct = s.tasks ? Math.round(s.done / s.tasks * 100) : 0;
+    return `<button class="module ${selectedModule===m.id?'active':''}" data-module="${m.id}">
+      <div class="range">${m.range}</div>
+      <h3>${escapeHtml(m.title)}</h3>
+      <div class="miniProgress">${s.done}/${s.tasks} задач · ${pct}%</div>
+      <div class="progressLine"><div class="progressFill" style="width:${pct}%"></div></div>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('.module').forEach(btn => btn.onclick = () => {
+    selectedModule = btn.dataset.module;
+    selectedLessonId = filteredLessons()[0]?.id || DATA.lessons[0]?.id;
+    render();
+  });
+}
+function renderLessonList(){
+  const list = filteredLessons();
+  $('lessonList').innerHTML = list.length ? list.map(l => `
+    <button class="lessonItem ${l.id===selectedLessonId?'active':''} ${lessonDone(l)?'done':''}" data-lesson="${l.id}">
+      <span class="check">${lessonDone(l)?'✓':''}</span>
+      <span>
+        <div class="lessonNum">Урок ${l.id} · ${escapeHtml(l.module.short)}</div>
+        <div class="lessonTitle">${escapeHtml(l.title)}</div>
+        <div class="lessonMeta">${l.tasks.length} задач · ${l.video ? 'есть ссылка на видео' : 'без ссылки'}</div>
+      </span>
+    </button>
+  `).join('') : '<div class="empty">Ничего не найдено. Попробуйте изменить поиск или фильтр.</div>';
+  document.querySelectorAll('.lessonItem').forEach(btn => btn.onclick = () => {
+    selectedLessonId = Number(btn.dataset.lesson);
+    render();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+}
+function renderLesson(){
+  const l = currentLesson();
+  if(!l) return;
+  selectedLessonId = l.id;
+  const doneCount = l.tasks.filter(taskDone).length;
+  $('lessonHeader').innerHTML = `
+    <div class="chips">
+      <span class="chip">Урок ${l.id}</span>
+      <span class="chip">${escapeHtml(l.module.title)}</span>
+      <span class="chip">${doneCount}/${l.tasks.length} задач решено</span>
+    </div>
+    <h2>${escapeHtml(l.title)}</h2>
+    <div class="progressLine"><div class="progressFill" style="width:${l.tasks.length ? Math.round(doneCount/l.tasks.length*100) : 0}%"></div></div>
+    <div class="lessonActions">
+      ${l.video ? `<a class="btn" href="${escapeAttr(l.video)}" target="_blank" rel="noreferrer">▶ Открыть видеоурок</a>` : ''}
+      <button class="btn secondary" onclick="markLesson(${l.id}, true)">✓ Отметить урок решённым</button>
+      <button class="btn secondary" onclick="markLesson(${l.id}, false)">○ Снять отметки</button>
+    </div>
+  `;
+}
+function renderTasks(){
+  const l = currentLesson();
+  let tasks = l.tasks.slice();
+  if(statusFilter === 'done') tasks = tasks.filter(taskDone);
+  if(statusFilter === 'todo') tasks = tasks.filter(t => !taskDone(t));
+  $('tasks').innerHTML = tasks.length ? tasks.map((t, idx) => {
+    const isDone = taskDone(t);
+    const note = notes[t.id] || '';
+    return `<article class="panel task" data-task="${t.id}">
+      <div class="taskTop">
+        <div class="chips">
+          <span class="chip">${escapeHtml(t.source)}</span>
+        </div>
+        <button class="btn ${isDone?'good':'secondary'}" onclick="toggleDone('${escapeAttr(t.id)}')">${isDone?'✓ Решено':'○ Отметить'}</button>
+      </div>
+      <div class="lessonNum">Задача ${idx + 1}</div>
+      <p class="taskText">${escapeHtml(t.text)}</p>
+      <div class="taskTools">
+        <button class="btn soft" onclick="toggleBox('hint-${escapeAttr(t.id)}')">💡 Подсказка</button>
+        <button class="btn soft" onclick="toggleBox('answer-${escapeAttr(t.id)}')">👁️ Решение/ответ</button>
+      </div>
+      <div id="hint-${escapeAttr(t.id)}" class="hiddenBox hint"><b>Подсказка.</b> Выпишите данные, переведите единицы в СИ, выберите формулу по теме урока и выразите неизвестную величину. Для качественных вопросов опишите физическое явление словами.</div>
+      <div id="answer-${escapeAttr(t.id)}" class="hiddenBox answer"><b>Ответ:</b> ${escapeHtml(t.answer || 'Ответ пока не добавлен.')}</div>
+      <div class="noteBox">
+        <label class="lessonNum" for="note-${escapeAttr(t.id)}">Моё решение / заметка</label>
+        <textarea id="note-${escapeAttr(t.id)}" placeholder="Запишите решение, формулу или ответ…" oninput="saveNote('${escapeAttr(t.id)}', this.value)">${escapeHtml(note)}</textarea>
+      </div>
+    </article>`;
+  }).join('') : '<div class="panel empty">В этом уроке нет задач под выбранный фильтр.</div>';
+}
+function render(){
+  renderStats();
+  renderFilters();
+  renderModuleCards();
+  renderLessonList();
+  renderLesson();
+  renderTasks();
+}
+window.toggleDone = function(id){
+  done.has(id) ? done.delete(id) : done.add(id);
+  save(); render();
+}
+window.markLesson = function(lessonId, value){
+  const l = DATA.lessons.find(x => x.id === lessonId);
+  if(!l) return;
+  l.tasks.forEach(t => value ? done.add(t.id) : done.delete(t.id));
+  save(); render(); toast(value ? 'Урок отмечен' : 'Отметки сняты');
+}
+window.toggleBox = function(id){
+  const el = document.getElementById(id);
+  if(el) el.classList.toggle('show');
+}
+window.saveNote = function(id, value){
+  notes[id] = value;
+  save();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function escapeAttr(s){return escapeHtml(s).replace(/`/g, '&#96;');}
+
+$('search').oninput = e => { query = e.target.value; selectedLessonId = filteredLessons()[0]?.id || selectedLessonId; render(); };
+$('moduleFilter').onchange = e => { selectedModule = e.target.value; selectedLessonId = filteredLessons()[0]?.id || DATA.lessons[0]?.id; render(); };
+$('statusFilter').onchange = e => { statusFilter = e.target.value; render(); };
+$('printBtn').onclick = () => window.print();
+$('resetBtn').onclick = () => { if(confirm('Сбросить прогресс и заметки?')){ done = new Set(); notes = {}; save(); render(); toast('Прогресс сброшен'); } };
+$('exportBtn').onclick = () => {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    done: [...done],
+    notes,
+    summary: {
+      lessons: DATA.lessons.length,
+      tasks: allTasks().length,
+      done: [...done].length
+    }
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'physics8-progress.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+render();
+</script>
+</body>
+</html>
